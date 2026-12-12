@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.2] - 2026-12-11
+
+### Changed
+
+- Require CLI Subprocess Core 0.10.5 for bounded process cleanup and a matching native erlexec helper. The GPT-6.3 Astra settings and GPT-6.2 Sol default are unchanged.
+
 ## [0.22.1] - 2026-12-11
 
 ### Added
@@ -1206,6 +1212,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial design release.
 
+[0.22.2]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.6...v0.22.0
 [0.21.6]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.5...v0.21.6
