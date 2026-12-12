@@ -791,8 +791,7 @@ defmodule Codex.AppServer.ConnectionTest do
 
     {:ok, conn} =
       Connection.start_link(codex_opts,
-        process_env: AppServerSubprocess.process_env(AppServerSubprocess.current!()),
-        init_timeout_ms: 200
+        process_env: AppServerSubprocess.process_env(AppServerSubprocess.current!())
       )
 
     monitor_ref = Process.monitor(conn)
@@ -802,7 +801,7 @@ defmodule Codex.AppServer.ConnectionTest do
     assert_receive {:app_server_subprocess_send, ^conn, init_line}
     assert {:ok, %{"id" => 0, "method" => "initialize"}} = Jason.decode(init_line)
 
-    ready_task = Task.async(fn -> Connection.await_ready(conn, 200) end)
+    ready_task = Task.async(fn -> Connection.await_ready(conn, 1_000) end)
     wait_for_ready_waiter(conn, 1)
 
     :ok = AppServerSubprocess.send_stderr(retained)

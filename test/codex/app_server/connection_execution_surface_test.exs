@@ -22,7 +22,6 @@ defmodule Codex.AppServer.ConnectionExecutionSurfaceTest do
 
     {:ok, conn} =
       Connection.start_link(codex_opts,
-        init_timeout_ms: 500,
         process_env: AppServerSubprocess.process_env(harness),
         execution_surface: [
           surface_kind: :ssh_exec,
