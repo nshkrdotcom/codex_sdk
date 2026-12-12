@@ -12,7 +12,16 @@ defmodule Codex.Models do
   alias Codex.Net.CA
 
   @type reasoning_effort ::
-          :none | :minimal | :low | :medium | :high | :xhigh | :max | :ultra | String.t()
+          :none
+          | :minimal
+          | :low
+          | :medium
+          | :high
+          | :xhigh
+          | :max
+          | :ultra
+          | :persistent
+          | String.t()
 
   @type reasoning_effort_preset :: %{
           effort: reasoning_effort(),
@@ -43,7 +52,7 @@ defmodule Codex.Models do
 
   @type client_version :: {non_neg_integer(), non_neg_integer(), non_neg_integer()}
 
-  @reasoning_efforts [:none, :minimal, :low, :medium, :high, :xhigh, :max, :ultra]
+  @reasoning_efforts [:none, :minimal, :low, :medium, :high, :xhigh, :max, :ultra, :persistent]
   @reasoning_effort_aliases %{
     "none" => :none,
     "extra_high" => :xhigh,
@@ -54,7 +63,8 @@ defmodule Codex.Models do
     "high" => :high,
     "xhigh" => :xhigh,
     "max" => :max,
-    "ultra" => :ultra
+    "ultra" => :ultra,
+    "persistent" => :persistent
   }
 
   @doc """
@@ -142,7 +152,17 @@ defmodule Codex.Models do
   Lists the valid reasoning effort values understood by the SDK.
   """
   @spec reasoning_efforts() ::
-          nonempty_list(:none | :minimal | :low | :medium | :high | :xhigh | :max | :ultra)
+          nonempty_list(
+            :none
+            | :minimal
+            | :low
+            | :medium
+            | :high
+            | :xhigh
+            | :max
+            | :ultra
+            | :persistent
+          )
   def reasoning_efforts, do: @reasoning_efforts
 
   @doc """
@@ -393,6 +413,7 @@ defmodule Codex.Models do
   defp effort_rank(:xhigh), do: 5
   defp effort_rank(:max), do: 6
   defp effort_rank(:ultra), do: 7
+  defp effort_rank(:persistent), do: 8
 
   defp models_url(cwd) do
     base = resolve_models_base_url(cwd) |> String.trim_trailing("/")

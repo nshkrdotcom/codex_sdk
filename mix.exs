@@ -63,9 +63,9 @@ defmodule CodexSdk.MixProject do
       {:opentelemetry_exporter, "~> 1.11.0"},
       {:req, "~> 0.7.5"},
       {:oauth2, "~> 2.1.1"},
-      {:plug, "~> 1.20.4"},
-      {:bandit, "~> 1.15.0"},
-      {:websockex, "~> 0.5.1"},
+      {:plug, "~> 1.20.5"},
+      {:bandit, "~> 1.16.0"},
+      {:websockex, "~> 0.5.2"},
       {:toml, "~> 0.7.0"},
       {:supertester, "~> 0.6.0", only: :test},
       {:mox, "~> 1.3.2", only: :test},
@@ -79,7 +79,7 @@ defmodule CodexSdk.MixProject do
   end
 
   defp cli_subprocess_core_dep do
-    workspace_dep({:cli_subprocess_core, "~> 0.10.3"})
+    workspace_dep({:cli_subprocess_core, "~> 0.10.4"})
   end
 
   defp description do

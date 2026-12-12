@@ -57,11 +57,28 @@ defmodule Codex.ModelsTest do
     :ok
   end
 
+  test "Astra 6.3 supports persistent reasoning and defaults to low" do
+    model = "gpt-6.3-astra"
+    assert Models.default_reasoning_effort(model) == :low
+    efforts = [:low, :medium, :high, :xhigh, :max, :ultra, :persistent]
+    assert Enum.map(Models.supported_reasoning_efforts(model), & &1.effort) == efforts
+
+    for effort <- efforts do
+      assert {:ok, ^effort} = Models.normalize_reasoning_effort(Atom.to_string(effort))
+
+      assert {:ok, %{reasoning_effort: ^effort}} =
+               Codex.Options.new(%{model: model, reasoning_effort: effort})
+    end
+
+    assert Models.coerce_reasoning_effort("gpt-6.2-sol", :persistent) == :ultra
+  end
+
   test "list_visible/1 returns the core public codex catalog" do
     with_temp_codex_home(fn _home ->
       models = Models.list_visible(:api)
 
       assert Enum.map(models, & &1.id) == [
+               "gpt-6.3-astra",
                "gpt-6.2-sol",
                "gpt-6.2-astra",
                "gpt-6.1-terra",
@@ -69,8 +86,6 @@ defmodule Codex.ModelsTest do
                "gpt-6-astra",
                "gpt-6-sol",
                "gpt-6-luna",
-               "gpt-5.6-sol",
-               "gpt-5.6-terra",
                "gpt-5.6-luna"
              ]
 
@@ -156,8 +171,8 @@ defmodule Codex.ModelsTest do
       refute Enum.any?(models, &(&1.id == "gpt-5.4"))
       assert Enum.any?(models, &(&1.id == "gpt-6.1-terra"))
       refute Enum.any?(models, &(&1.id == "gpt-5.5"))
-      assert Enum.any?(models, &(&1.id == "gpt-5.6-sol"))
-      assert Enum.any?(models, &(&1.id == "gpt-5.6-terra"))
+      refute Enum.any?(models, &(&1.id == "gpt-5.6-sol"))
+      refute Enum.any?(models, &(&1.id == "gpt-5.6-terra"))
       assert Enum.any?(models, &(&1.id == "gpt-5.6-luna"))
       refute Enum.any?(models, &(&1.id == "gpt-5.4-mini"))
       refute Enum.any?(models, &(&1.id == "gpt-5.3-codex-spark"))
