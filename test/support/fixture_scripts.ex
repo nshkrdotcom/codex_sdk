@@ -4,7 +4,7 @@ defmodule Codex.TestSupport.FixtureScripts do
   @fixtures_dir Path.join([File.cwd!(), "integration", "fixtures", "python"])
 
   @doc """
-  Returns a shell script path that simply cats the given fixture file.
+  Models Codex exec by consuming the prompt through EOF before emitting the fixture.
   """
   @spec cat_fixture(Path.t()) :: Path.t()
   def cat_fixture(fixture_name) do
@@ -16,6 +16,7 @@ defmodule Codex.TestSupport.FixtureScripts do
 
     script_body = """
     #!/usr/bin/env bash
+    cat >/dev/null
     cat "#{fixture_path}"
     """
 
@@ -36,6 +37,7 @@ defmodule Codex.TestSupport.FixtureScripts do
 
     script_body = """
     #!/usr/bin/env bash
+    cat >/dev/null
     STATE_FILE="#{state_file}"
     if [ ! -f "$STATE_FILE" ]; then
       echo 0 > "$STATE_FILE"
@@ -68,6 +70,7 @@ defmodule Codex.TestSupport.FixtureScripts do
 
     script_body = """
     #!/usr/bin/env bash
+    cat >/dev/null
     touch "#{touch_path}"
     cat "#{Path.join(@fixtures_dir, fixture_name)}"
     """
@@ -84,6 +87,7 @@ defmodule Codex.TestSupport.FixtureScripts do
 
     script_body = """
     #!/usr/bin/env bash
+    cat >/dev/null
     echo "$@" > "#{capture_path}"
     cat "#{Path.join(@fixtures_dir, fixture_name)}"
     """
