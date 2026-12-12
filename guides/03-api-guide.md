@@ -1717,7 +1717,7 @@ Thread-specific configuration.
 - `apply_patch_freeform_enabled`: Enable the freeform apply_patch tool (`features.apply_patch_freeform`)
 - `view_image_tool_enabled`: Enable the view_image tool (`features.view_image_tool`)
 - `unified_exec_enabled`: Enable unified exec tool (`features.unified_exec`)
-- `skills_enabled`: Enable skills discovery/injection (`features.skills`)
+- `skills_enabled`: Control skill instruction inclusion (`skills.include_instructions`)
 - `ask_for_approval`: Approval policy hint for app-server turns; accepts legacy string/atom policies, inline granular maps like `%{type: :granular, request_permissions: true}`, or the upstream external-tagged shape `%{granular: %{request_permissions: true}}`; malformed granular maps are rejected instead of being silently dropped, and granular policies require an app-server connection created with `experimental_api: true`
 - `attachments`: List of `%Codex.Files.Attachment{}` forwarded to the codex binary
 - `file_search`: Default file search config (`vector_store_ids`, `filters`, `ranking_options`, `include_search_results`) merged with per-run overrides

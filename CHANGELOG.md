@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.3] - 2026-12-11
+
+- Render thread `skills_enabled` as `skills.include_instructions`. Codex CLI 0.177.1 rejects the obsolete `features.skills` override.
+
 ## [0.22.2] - 2026-12-11
 
 ### Changed
@@ -1212,6 +1216,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial design release.
 
+[0.22.3]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.2...v0.22.3
 [0.22.2]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.6...v0.22.0

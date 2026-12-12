@@ -88,7 +88,7 @@ defmodule Codex.CLITest do
            env_id: "env_123",
            attempts: 3,
            model: "gpt-5.4",
-           config: %{"features" => %{"skills" => true}}
+           config: %{"skills" => %{"include_instructions" => true}}
          )
        end,
        [
@@ -97,7 +97,7 @@ defmodule Codex.CLITest do
          "--model",
          "gpt-5.4",
          "--config",
-         "features.skills=true",
+         "skills.include_instructions=true",
          "--env",
          "env_123",
          "--attempts",

@@ -19,7 +19,7 @@ defmodule Codex.Config.Overrides do
     "exclude_tmpdir_env_var" => :exclude_tmpdir_env_var,
     "features" => :features,
     "features.apply_patch_freeform" => :"features.apply_patch_freeform",
-    "features.skills" => :"features.skills",
+    "skills.include_instructions" => :"skills.include_instructions",
     "features.unified_exec" => :"features.unified_exec",
     "features.view_image_tool" => :"features.view_image_tool",
     "features.web_search_request" => :"features.web_search_request",
@@ -153,7 +153,10 @@ defmodule Codex.Config.Overrides do
       "features.unified_exec",
       thread_value(thread_opts, :unified_exec_enabled)
     )
-    |> maybe_put_override("features.skills", thread_value(thread_opts, :skills_enabled))
+    |> maybe_put_override(
+      "skills.include_instructions",
+      thread_value(thread_opts, :skills_enabled)
+    )
     |> maybe_put_override("web_search", web_search_mode_override(thread_opts))
     |> maybe_put_override_true(
       "features.web_search_request",

@@ -65,7 +65,8 @@ defmodule Codex.RuntimeExecRenderTest do
     assert repeated_values(args, "--add-dir") == ["/tmp/docs"]
     assert "--skip-git-repo-check" in args
     assert flag_value(args, "--output-schema") == "schema.json"
-    assert "features.skills=false" in repeated_values(args, "--config")
+    assert "skills.include_instructions=false" in repeated_values(args, "--config")
+    refute "features.skills=false" in repeated_values(args, "--config")
     assert ~s(web_search="disabled") in repeated_values(args, "--config")
   end
 
