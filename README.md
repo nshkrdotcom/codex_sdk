@@ -13,7 +13,8 @@ An Elixir SDK for embedding OpenAI's Codex agent in applications and workflows.
 The SDK wraps the installed Codex CLI and supports streaming turns, session
 resumption, and app-server requests.
 
-SDK 0.22.0 targets Codex CLI 0.172.0.
+SDK 0.22.1 supports GPT-6.3 Astra with `:persistent` reasoning on Codex CLI 0.177.1.
+GPT-6.2 Sol remains the default at medium effort.
 
 ## Guides
 
@@ -51,15 +52,24 @@ Add `codex_sdk` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:codex_sdk, "~> 0.22.0"}
+    {:codex_sdk, "~> 0.22.1"}
   ]
 end
 ```
 
-The 0.22 line requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.10.3`
+The 0.22 line requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.10.4`
 as its sole internal runtime dependency. The SDK continues to expose
 Codex-native APIs and core facades; callers do not need to depend directly on
 the underlying execution substrate.
+
+On Linux, erlexec 2.6.8 can download an incompatible 2.7.0 helper.
+Build from matching source with a C++17 compiler in each build environment.
+
+```sh
+mix deps.get
+REBUILD_ERLEXEC=1 mix deps.compile erlexec --force
+mix compile
+```
 
 ## Prerequisites
 
@@ -550,7 +560,7 @@ demonstrates Codex-native `sandbox` and `skip_git_repo_check` controls:
 
 ```bash
 mix run examples/promotion_path/sdk_direct_codex.exs \
-  --model gpt-5.6-sol \
+  --model gpt-6.3-astra \
   --prompt "Reply with exactly: codex sdk direct ok"
 ```
 
@@ -853,7 +863,7 @@ can list them and apply or undo diffs locally:
     api_key: System.fetch_env!("CODEX_API_KEY"),
     codex_path_override: "/custom/path/to/codex",
     telemetry_prefix: [:codex, :sdk],
-    model: "gpt-5.6-sol",
+    model: "gpt-6.3-astra",
     reasoning_effort: :max,
     model_personality: :friendly,
     review_model: Codex.Models.default_model(),

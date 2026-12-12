@@ -105,7 +105,7 @@ defmodule Codex.ModelsTest do
       # codex-cli 0.144.1 install, 2026-07-10.
       refute Enum.any?(models, &(&1.id == "gpt-5.3-codex"))
       refute Enum.any?(models, &(&1.id == "gpt-5.2"))
-      assert length(models) == 10
+      assert length(models) == 9
 
       assert Enum.any?(models, &(&1.id == default_model() && &1.is_default))
     end)
@@ -180,7 +180,7 @@ defmodule Codex.ModelsTest do
       refute Enum.any?(models, &(&1.id == "gpt-5.1-codex-max"))
       refute Enum.any?(models, &(&1.id == "gpt-5.1-codex-mini"))
       refute Enum.any?(models, &(&1.id == "gpt-5-codex"))
-      assert length(models) == 10
+      assert length(models) == 9
 
       write_config!(home, true)
       assert Enum.map(Models.list_visible(:api), & &1.id) == Enum.map(models, & &1.id)

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.1] - 2026-12-11
+
+### Added
+
+- Support GPT-6.3 Astra and its persistent reasoning effort. GPT-6.2 Sol remains the default at medium effort.
+
+### Changed
+
+- Require CLI Subprocess Core 0.10.4. Hide GPT-5.6 Sol and Terra in the picker while retaining explicit selection.
+- Refresh dependencies including Bandit, Plug and WebSockex.
+
 ## [0.22.0] - 2026-11-25
 
 ### Added
@@ -1195,6 +1206,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial design release.
 
+[0.22.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.6...v0.22.0
 [0.21.6]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.5...v0.21.6
 [0.21.5]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.21.4...v0.21.5

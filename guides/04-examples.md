@@ -876,7 +876,7 @@ Override configuration per request.
 ```elixir
 defmodule ConfigExample do
   def analyze_with_different_models(input) do
-    models = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]
+    models = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-5.6-luna"]
 
     results = Enum.map(models, fn model ->
       thread_opts = %Codex.Thread.Options{model: model}

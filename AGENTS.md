@@ -26,7 +26,7 @@
 ## Model Registry and Auth Behavior
 - Auth mode inference order: `CODEX_API_KEY`, then `auth.json` `OPENAI_API_KEY`, else ChatGPT tokens.
 - Defaults must come from the shared `CliSubprocessCore.ModelRegistry` Codex catalog.
-- The bundled Codex picker defaults to `gpt-6.2-sol` at medium effort. The authenticated `codex-cli 0.170.0` model list from 2026-11-17 is recorded in the Core fixture and defines picker order and hidden entries. Use live authenticated evidence for catalog updates.
+- The bundled Codex picker defaults to `gpt-6.2-sol` at medium effort. The authenticated `codex-cli 0.177.1` model list from 2026-12-11 is recorded in the Core fixture and defines picker order and hidden entries. Use live authenticated evidence for catalog updates.
 - Target the current installed Codex CLI only. Do not add compatibility aliases, retired model shims, or protocol fallbacks for older CLI versions.
 - `Codex.Options` accepts `allow_unknown_model` (default `true`) so a model newer than this bundled list still passes through; do not treat this list as a hard allowlist when reviewing model-related changes.
 - Remote model registry is gated by `features.remote_models` (default false) in `config.toml`.

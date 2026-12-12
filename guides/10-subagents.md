@@ -182,7 +182,7 @@ Review code like an owner.
 Prioritize correctness, security, behavior regressions, and missing test coverage.
 """
 nickname_candidates = ["Atlas", "Delta", "Echo"]
-model = "gpt-5.6-terra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 ```
@@ -221,7 +221,7 @@ Here is the shape of a simple one-parent -> one-child flow:
   Codex.start_thread(codex_opts, %{
     transport: {:app_server, conn},
     working_directory: File.cwd!(),
-    model: "gpt-5.6-terra"
+    model: "gpt-6.2-sol"
   })
 
 prompt = """
@@ -415,8 +415,8 @@ this SDK.
 
 Start simple.
 
-- use `gpt-5.6-sol` for quality-first parent and child work
-- use `gpt-5.6-terra` for balanced day-to-day parent/child work
+- use `gpt-6.3-astra` for quality-first parent and child work
+- use `gpt-6.2-sol` for balanced day-to-day parent/child work
 - use `gpt-5.6-luna` for fast, high-volume child tasks
 - begin with the model's reported default effort, then test one level lower or
   higher for the actual workload
@@ -431,7 +431,7 @@ If you are new to subagents, start with this exact pattern:
 
 1. Set `agents.max_threads = 2`.
 2. Set `agents.max_depth = 1`.
-3. Start one parent thread on `gpt-5.6-terra`.
+3. Start one parent thread on `gpt-6.2-sol`.
 4. Ask the parent to spawn exactly one `explorer` child.
 5. Tell the parent to wait for the child.
 6. Use the SDK control surface to confirm the child exists, inspect its source,

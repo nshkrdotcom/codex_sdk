@@ -1,5 +1,9 @@
 # Examples
 
+Run GPT-6.3 Astra with its default low effort using
+`~/scripts/with_bash_secrets env CODEX_MODEL=gpt-6.3-astra mix run examples/live_cli_demo.exs "Reply with exactly OK"`.
+For long-running tasks, pass `reasoning_effort: :persistent` to `Codex.Options.new/1` with this model.
+
 All examples run with `mix run` from the repository root.
 
 ## Architecture Note

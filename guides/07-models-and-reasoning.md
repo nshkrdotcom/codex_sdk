@@ -6,7 +6,7 @@ The SDK reads model metadata from the shared `CliSubprocessCore.ModelRegistry` c
 
 ```elixir
 {:ok, opts} = Codex.Options.new(%{model: "gpt-6.2-sol", reasoning_effort: :medium})
-{:ok, opts} = Codex.Options.new(%{model: "gpt-5.6-terra", reasoning_effort: :ultra})
+{:ok, opts} = Codex.Options.new(%{model: "gpt-6.3-astra", reasoning_effort: :persistent})
 Codex.Models.default_model() # "gpt-6.2-sol"
 ```
 
@@ -27,6 +27,7 @@ These are the models in the bundled SDK picker. Availability depends on your acc
 
 | Picker model | Default effort | Allowed CLI efforts |
 | --- | --- | --- |
+| `gpt-6.3-astra` | `low` | low, medium, high, xhigh, max, ultra, persistent |
 | `gpt-6.2-sol` (default) | `medium` | low, medium, high, xhigh, max, ultra |
 | `gpt-6.2-astra` | `low` | low, medium, high, xhigh, max, ultra |
 | `gpt-6.1-terra` | `low` | low, medium, high, xhigh, max, ultra |
@@ -34,22 +35,21 @@ These are the models in the bundled SDK picker. Availability depends on your acc
 | `gpt-6-astra` | `low` | low, medium, high, xhigh, max, ultra |
 | `gpt-6-sol` | `medium` | low, medium, high, xhigh, max, ultra |
 | `gpt-6-luna` | `medium` | low, medium, high, xhigh, max |
-| `gpt-5.6-sol` | `medium` | low, medium, high, xhigh, max, ultra |
-| `gpt-5.6-terra` | `medium` | low, medium, high, xhigh, max, ultra |
 | `gpt-5.6-luna` | `medium` | low, medium, high, xhigh, max |
 
 `gpt-reserve` and `codex-auto-review` are internal and omitted from the
-picker. Explicit unknown-model passthrough remains available.
+picker. GPT-5.6 Sol and Terra are hidden but remain selectable by ID. Explicit unknown-model passthrough remains available.
 The SDK convenience aliases `astra` and `gpt-6` resolve to `gpt-6-astra`;
 they are not claims about provider API aliases.
 
 ```elixir
 Codex.Models.list_visible(:api) |> Enum.map(& &1.id)
-# ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra",
-#  "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]
+# ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra",
+#  "gpt-6-sol", "gpt-6-luna", "gpt-5.6-luna"]
 ```
 
 For API model specifications and pricing, see the OpenAI model pages.
+[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
 [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
 [GPT-6.2 system card](https://deploymentsafety.openai.com/gpt-6-2-astra-sol).
@@ -125,7 +125,8 @@ through without duplicating that capability gate.
 | `:high` | `"high"` | Greater reasoning depth for complex problems |
 | `:xhigh` | `"xhigh"` | Extra-high reasoning for the most complex problems |
 | `:max` | `"max"` | Upstream's highest first-class effort level |
-| `:ultra` | `"ultra"` | Upstream's highest-yet first-class effort level |
+| `:ultra` | `"ultra"` | Maximum reasoning with automatic task delegation |
+| `:persistent` | `"persistent"` | Continue long-running work on GPT-6.3 Astra |
 
 Aliases `"extra_high"` and `"extra-high"` are also accepted and normalize to
 `:xhigh`. Any other non-empty string is accepted and passed through
