@@ -823,7 +823,7 @@ Auth precedence for both: `CODEX_API_KEY` → `auth.json OPENAI_API_KEY` → `OP
 
 ## Model Selection Architecture Update
 
-The long-term architecture now places all model policy in `/home/home/p/g/n/cli_subprocess_core`. `/home/home/p/g/n/codex_sdk` receives a resolved payload and does not implement provider fallback, defaulting, placeholder sanitization policy, or reasoning-effort validation on its own.
+The long-term architecture now places all model policy in `cli_subprocess_core`. `codex_sdk` receives a resolved payload and does not implement provider fallback, defaulting, placeholder sanitization policy, or reasoning-effort validation on its own.
 
 Authoritative APIs:
 - `CliSubprocessCore.ModelRegistry.resolve/3`

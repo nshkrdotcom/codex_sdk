@@ -17,8 +17,7 @@ additional values.
 - A new ambient variable must be added deliberately to the runtime allowlist.
   Arbitrary deployment credentials should instead be passed through the
   top-level application's configuration or an explicit call option.
-- Live Codex commands use `~/scripts/with_bash_secrets` and must never print a
-  key or token.
+- Live Codex commands must never print a key or token.
 
 ## Secret-bearing structs
 

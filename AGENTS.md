@@ -51,7 +51,7 @@
 - Runtime and deployment env reads belong in `config/runtime.exs` or an explicit `Config.Provider`.
 - Library APIs receive explicit options, config structs, credential providers, application config materialized by the top-level app, or caller-supplied env maps.
 - Tests may manipulate env only for config-boundary, SDK compatibility, or live-wrapper checks.
-- Live Codex commands use `~/scripts/with_bash_secrets <command>` and must not print secrets.
+- Live Codex commands must not print secrets.
 
 ## ASM Boundary
 - Codex-native controls such as app-server, dynamic tools, MCP, sandbox flags and policies, approval flows, realtime, voice, model-provider routing, output schemas, and additional directories belong in this SDK.

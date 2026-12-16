@@ -1,7 +1,7 @@
 # Examples
 
 Run GPT-6.3 Astra with its default low effort using
-`~/scripts/with_bash_secrets env CODEX_MODEL=gpt-6.3-astra mix run examples/live_cli_demo.exs "Reply with exactly OK"`.
+`CODEX_MODEL=gpt-6.3-astra mix run examples/live_cli_demo.exs "Reply with exactly OK"`.
 For long-running tasks, pass `reasoning_effort: :persistent` to `Codex.Options.new/1` with this model.
 
 All examples run with `mix run` from the repository root.
@@ -297,18 +297,18 @@ Those examples exercise the same persisted-thread surfaces that now back the sta
 
 ### Stable 0.172.0 parity checks
 
-Use an already-installed `codex` 0.172.0 and the existing secrets wrapper.
+Use an already-installed `codex` 0.172.0.
 Both scripts are included in the local-only `run_all.sh` group. They never
 install or manage the CLI. Run mutation cases only against disposable state.
 
 ```sh
-~/scripts/with_bash_secrets mix run examples/live_parity_0172.exs
+mix run examples/live_parity_0172.exs
 CODEX_PARITY_HISTORY=1 CODEX_PARITY_GOALS=1 \
-  ~/scripts/with_bash_secrets mix run examples/live_parity_0172.exs
+  mix run examples/live_parity_0172.exs
 CODEX_PARITY_BEDROCK_DISCOVERY=1 \
-  ~/scripts/with_bash_secrets mix run examples/live_parity_0172.exs
+  mix run examples/live_parity_0172.exs
 CODEX_PARITY_REMOTE_ADDR=ws://127.0.0.1:4500 \
-  ~/scripts/with_bash_secrets mix run examples/live_remote_parity_0172.exs
+  mix run examples/live_remote_parity_0172.exs
 ```
 
 The history case creates and archives a disposable thread; goals require the

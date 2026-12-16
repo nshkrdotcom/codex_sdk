@@ -1992,7 +1992,7 @@ For developers familiar with the TypeScript SDK:
 
 ## Model Selection API Update
 
-Model selection now resolves in `/home/home/p/g/n/cli_subprocess_core` before command rendering. `/home/home/p/g/n/codex_sdk` treats model values and reasoning metadata as payload inputs, not policy inputs. Callers should expect hard failures from the core error contract for unknown models, invalid reasoning effort, unavailable provider policy, or empty/placeholder model input.
+Model selection now resolves in `cli_subprocess_core` before command rendering. `codex_sdk` treats model values and reasoning metadata as payload inputs, not policy inputs. Callers should expect hard failures from the core error contract for unknown models, invalid reasoning effort, unavailable provider policy, or empty/placeholder model input.
 ## Standardized Session-Control Surface
 
 If you are integrating Codex into a runtime-neutral orchestration layer, use the runtime surface
