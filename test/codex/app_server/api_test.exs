@@ -637,16 +637,16 @@ defmodule Codex.AppServer.ApiTest do
     assert {:ok, %{"turn" => %{"id" => "turn_1"}}} = Task.await(turn_task, 200)
   end
 
-  test "thread_rollback/3 encodes numTurns", %{conn: conn} do
-    task = Task.async(fn -> AppServer.thread_rollback(conn, "thr_1", 2) end)
+  test "thread_revert/3 encodes beforeTurnId", %{conn: conn} do
+    task = Task.async(fn -> AppServer.thread_revert(conn, "thr_1", "turn_2") end)
 
     assert_receive {:app_server_subprocess_send, ^conn, request_line}
 
-    assert {:ok, %{"id" => req_id, "method" => "thread/rollback", "params" => params}} =
+    assert {:ok, %{"id" => req_id, "method" => "thread/revert", "params" => params}} =
              Jason.decode(request_line)
 
     assert params["threadId"] == "thr_1"
-    assert params["numTurns"] == 2
+    assert params["beforeTurnId"] == "turn_2"
 
     AppServerSubprocess.send_stdout(Protocol.encode_response(req_id, %{"status" => "ok"}))
 

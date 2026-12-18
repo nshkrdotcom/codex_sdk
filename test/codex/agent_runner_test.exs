@@ -154,6 +154,7 @@ defmodule Codex.AgentRunnerTest do
                AgentRunner.run(thread, "Hello Codex", %{run_config: %{model: "gpt-5.2-codex"}})
     end
 
+    @tag :capture_log
     test "passes through a model override newer than the registry by default", %{
       thread: _thread
     } do

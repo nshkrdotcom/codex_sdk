@@ -44,7 +44,7 @@ defmodule Codex.ExecReasoningEffortTest do
       Options.new(%{
         api_key: "test",
         codex_path_override: script_path,
-        model: "gpt-5.4-mini",
+        model: "gpt-6.2-sol",
         reasoning_effort: :medium
       })
 

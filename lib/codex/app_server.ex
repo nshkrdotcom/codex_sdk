@@ -615,17 +615,16 @@ defmodule Codex.AppServer do
     end
   end
 
-  @spec thread_rollback(connection(), String.t(), pos_integer()) ::
-          {:ok, map()} | {:error, term()}
-  def thread_rollback(conn, thread_id, num_turns)
-      when is_pid(conn) and is_binary(thread_id) and is_integer(num_turns) and num_turns >= 1 do
-    params = %{"threadId" => thread_id, "numTurns" => num_turns}
-    Connection.request(conn, "thread/rollback", params, timeout_ms: 30_000)
+  @doc "Drops the named turn and later turns from persisted history. Files are unchanged."
+  @spec thread_revert(connection(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def thread_revert(conn, thread_id, before_turn_id)
+      when is_pid(conn) and is_binary(thread_id) and is_binary(before_turn_id) and
+             before_turn_id != "" do
+    params = %{"threadId" => thread_id, "beforeTurnId" => before_turn_id}
+    Connection.request(conn, "thread/revert", params, timeout_ms: 30_000)
   end
 
-  def thread_rollback(_conn, _thread_id, num_turns) do
-    {:error, {:invalid_num_turns, num_turns}}
-  end
+  def thread_revert(_conn, _thread_id, value), do: {:error, {:invalid_before_turn_id, value}}
 
   @spec thread_read(connection(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def thread_read(conn, thread_id, opts \\ [])

@@ -95,8 +95,9 @@ defmodule LiveThreadManagement do
 
       print_result_or_warning(AppServer.thread_fork(conn, thread_id, fork_params), "thread/fork")
 
-      IO.puts("\nthread/rollback (1 turn):")
-      print_result_or_warning(AppServer.thread_rollback(conn, thread_id, 1), "thread/rollback")
+      for %Codex.Events.TurnStarted{turn_id: id} when is_binary(id) <- Enum.take(Enum.filter(result.events, &match?(%Codex.Events.TurnStarted{}, &1)), 1) do
+        print_result_or_warning(AppServer.thread_revert(conn, thread_id, id), "thread/revert")
+      end
 
       IO.puts("\nthread/loaded/list:")
       IO.inspect(AppServer.thread_loaded_list(conn))

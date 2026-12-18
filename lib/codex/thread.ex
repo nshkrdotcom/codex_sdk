@@ -751,16 +751,31 @@ defmodule Codex.Thread do
           nil
       end
 
-    {thread, message || response, usage, continuation}
+    message = if final_answer?(response), do: response, else: message || response
+    {thread, message, usage, continuation}
   end
 
   defp reduce_event(
          %Events.ItemCompleted{item: %Items.AgentMessage{text: text} = item},
-         {thread, _response, usage, continuation},
+         {thread, response, usage, continuation},
          structured?
        ) do
-    decoded_item = maybe_decode_agent_item(item, text, structured?)
-    {thread, decoded_item, usage, continuation}
+    selected =
+      cond do
+        item.phase in ["final_answer", :final_answer] ->
+          maybe_decode_agent_item(item, text, structured?)
+
+        final_answer?(response) ->
+          response
+
+        item.phase in [nil, "final"] ->
+          maybe_decode_agent_item(item, text, structured?)
+
+        true ->
+          response
+      end
+
+    {thread, selected, usage, continuation}
   end
 
   defp reduce_event(
@@ -777,10 +792,14 @@ defmodule Codex.Thread do
        ) do
     new_usage = completed.usage || usage
 
+    terminal = decode_final_response(completed.final_response, structured?)
+
     new_response =
-      completed.final_response
-      |> decode_final_response(structured?)
-      |> Kernel.||(response)
+      cond do
+        final_answer?(response) -> response
+        match?(%Items.AgentMessage{phase: "commentary"}, terminal) -> response
+        true -> terminal || response
+      end
 
     new_continuation =
       if new_response do
@@ -912,6 +931,11 @@ defmodule Codex.Thread do
 
   defp extract_trace(_metadata, _key), do: nil
 
+  defp final_answer?(%Items.AgentMessage{phase: phase}),
+    do: phase in ["final_answer", :final_answer]
+
+  defp final_answer?(_), do: false
+
   defp decode_final_response(nil, _structured?), do: nil
   defp decode_final_response(%Items.AgentMessage{} = item, _structured?), do: item
 
@@ -932,7 +956,7 @@ defmodule Codex.Thread do
 
   defp maybe_decode_agent_item(%Items.AgentMessage{id: id} = item, text, structured?) do
     case maybe_parse_structured(id, text, structured?) do
-      %Items.AgentMessage{} = decoded -> decoded
+      %Items.AgentMessage{} = decoded -> %{item | parsed: decoded.parsed}
       _ -> item
     end
   end

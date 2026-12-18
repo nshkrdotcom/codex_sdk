@@ -47,8 +47,11 @@ defmodule Codex.Transport.AppServer do
     with {:ok, stream} <- run_turn_streamed_once(thread, input, turn_opts) do
       events = Enum.to_list(stream)
 
+      schema = select_turn_opt(turn_opts, :output_schema, thread.thread_opts.output_schema)
+      structured? = not is_nil(schema)
+
       {updated_thread, final_response, usage} =
-        Thread.reduce_events(thread, events, %{structured_output?: false})
+        Thread.reduce_events(thread, events, %{structured_output?: structured?})
 
       updated_thread =
         updated_thread
@@ -61,7 +64,7 @@ defmodule Codex.Transport.AppServer do
         events: events,
         final_response: final_response,
         usage: usage,
-        raw: %{transport: :app_server},
+        raw: %{transport: :app_server, structured_output?: structured?},
         attempts: 1,
         last_response_id: Thread.last_response_id(events)
       }

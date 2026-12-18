@@ -3,7 +3,7 @@ if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_f
 defmodule CodexSdk.MixProject do
   use Mix.Project
 
-  @version "0.22.3"
+  @version "0.23.0"
   @source_url "https://github.com/nshkrdotcom/codex_sdk"
   @homepage_url "https://hex.pm/packages/codex_sdk"
   @docs_url "https://hexdocs.pm/codex_sdk"
@@ -56,14 +56,14 @@ defmodule CodexSdk.MixProject do
     [
       cli_subprocess_core_dep(),
       {:jason, "~> 1.4.5"},
-      {:zoi, "~> 0.20.0"},
+      {:zoi, "~> 0.20.1"},
       {:typed_struct, "~> 0.3.0"},
       {:telemetry, "~> 1.4.3"},
       {:opentelemetry, "~> 1.7.0"},
       {:opentelemetry_exporter, "~> 1.11.0"},
       {:req, "~> 0.7.5"},
       {:oauth2, "~> 2.1.1"},
-      {:plug, "~> 1.20.5"},
+      {:plug, "~> 1.20.6"},
       {:bandit, "~> 1.16.0"},
       {:websockex, "~> 0.5.2"},
       {:toml, "~> 0.7.0"},
@@ -79,7 +79,7 @@ defmodule CodexSdk.MixProject do
   end
 
   defp cli_subprocess_core_dep do
-    workspace_dep({:cli_subprocess_core, "~> 0.10.5"})
+    workspace_dep({:cli_subprocess_core, "~> 0.11.0"})
   end
 
   defp description do

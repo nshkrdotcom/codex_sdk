@@ -591,6 +591,7 @@ defmodule Codex.OptionsTest do
       assert opts.reasoning_effort == :medium
     end
 
+    @tag :capture_log
     test "passes through a model newer than the bundled registry by default" do
       assert {:ok, %Options{} = opts} =
                Options.new(%{model: "gpt-5.9-not-yet-released"})
@@ -599,6 +600,7 @@ defmodule Codex.OptionsTest do
       assert opts.model_payload.extra["unregistered"] == true
     end
 
+    @tag :capture_log
     test "passes through an env-derived model newer than the bundled registry by default" do
       Env.put("CODEX_MODEL", "gpt-5.9-not-yet-released")
 

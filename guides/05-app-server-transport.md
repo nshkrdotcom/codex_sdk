@@ -330,7 +330,7 @@ alias Codex.Protocol.Plugin
 Additional v2 APIs include:
 
 - `Codex.AppServer.experimental_feature_list/2` and `experimental_feature_enablement_set/2`
-- `Codex.AppServer.thread_read/3`, `thread_turns_list/3`, `thread_inject_items/3`, `thread_fork/3`, `thread_shell_command/3`, `thread_rollback/3`, `thread_loaded_list/2`, `thread_memory_mode_set/3`, and `memory_reset/1`
+- `Codex.AppServer.thread_read/3`, `thread_turns_list/3`, `thread_inject_items/3`, `thread_fork/3`, `thread_shell_command/3`, `thread_revert/3`, `thread_loaded_list/2`, `thread_memory_mode_set/3`, and `memory_reset/1`
 - `Codex.AppServer.fs_read_file/2`, `fs_write_file/3`, `fs_create_directory/3`, `fs_get_metadata/2`, `fs_read_directory/2`, `fs_remove/3`, `fs_copy/4`, `fs_watch/3`, and `fs_unwatch/2`
 - `Codex.AppServer.marketplace_add/3`, `marketplace_remove/2`, and `marketplace_upgrade/2`
 - `Codex.AppServer.device_key_create/2`, `device_key_public/2`, and `device_key_sign/3`
@@ -381,7 +381,7 @@ Common thread-history operations are exposed via:
 - `Codex.AppServer.thread_read/3` (with optional `include_turns`)
 - `Codex.AppServer.thread_turns_list/3` for paged turn history reads
 - `Codex.AppServer.thread_inject_items/3` for raw response-item injection
-- `Codex.AppServer.thread_fork/3` and `Codex.AppServer.thread_rollback/3`
+- `Codex.AppServer.thread_fork/3` and `Codex.AppServer.thread_revert/3`
 - `Codex.AppServer.thread_loaded_list/2`
 - `Codex.AppServer.thread_memory_mode_set/3` for experimental per-thread memory control
 - `Codex.AppServer.thread_resume/3` accepts optional `history`, `path`, `service_tier`, `permission_profile`, `exclude_turns`, and `persist_extended_history` overrides
@@ -781,3 +781,9 @@ Task.await(task, 40_000)
 Use a fresh nonsecret ID for each request for the lifetime of the connection.
 Treat partial batches as provisional and await the original task after
 requesting cancellation. For a stdio connection, use `thread_search/3`.
+
+### Reverting saved history
+
+Use `Codex.AppServer.thread_revert(conn, thread_id, before_turn_id)`. The CLI
+excludes that turn and all later turns. Supply an actual turn ID instead of a
+count. This changes durable history and leaves files untouched.

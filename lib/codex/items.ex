@@ -24,6 +24,7 @@ defmodule Codex.Items do
     Reasoning,
     ReviewMode,
     TodoList,
+    ToolCall,
     UserMessage,
     WebSearch
   }
@@ -86,6 +87,7 @@ defmodule Codex.Items do
           | UserMessage.t()
           | ImageView.t()
           | ReviewMode.t()
+          | ToolCall.t()
           | McpToolCall.t()
           | DynamicToolCall.t()
           | CollabAgentToolCall.t()
@@ -210,6 +212,12 @@ defmodule Codex.Items do
             changes: [change()],
             status: status()
           }
+  end
+
+  defmodule ToolCall do
+    @moduledoc "A Codex exec tool attempt without exposed arguments or output."
+    defstruct [:id, :tool, type: :tool_call]
+    @type t :: %__MODULE__{id: String.t() | nil, tool: String.t() | nil, type: :tool_call}
   end
 
   defmodule McpToolCall do
@@ -536,6 +544,10 @@ defmodule Codex.Items do
   def parse!(%{"type" => "user_message"} = map), do: parse_user_message(map)
   def parse!(%{"type" => "image_view"} = map), do: parse_image_view(map)
   def parse!(%{"type" => "review_mode"} = map), do: parse_review_mode(map)
+
+  def parse!(%{"type" => "tool_call"} = map),
+    do: %ToolCall{id: get(map, :id), tool: get(map, :tool)}
+
   def parse!(%{"type" => "mcp_tool_call"} = map), do: parse_mcp_tool_call(map)
   def parse!(%{"type" => "dynamic_tool_call"} = map), do: parse_dynamic_tool_call(map)
   def parse!(%{"type" => "collab_agent_tool_call"} = map), do: parse_collab_agent_tool_call(map)
@@ -630,6 +642,9 @@ defmodule Codex.Items do
     |> maybe_put("entered", item.entered)
     |> maybe_put("review", item.review)
   end
+
+  def to_map(%ToolCall{} = item),
+    do: base_item_map(item, "tool_call") |> maybe_put("tool", item.tool)
 
   def to_map(%McpToolCall{} = item) do
     base_item_map(item, "mcp_tool_call")
