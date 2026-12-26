@@ -5,6 +5,7 @@ defmodule Codex.DependencyBoundaryTest do
 
   @forbidden_deps [
     :agent_session_manager,
+    :grok_cli_sdk,
     :gemini_cli_sdk,
     :claude_agent_sdk,
     :amp_sdk,
@@ -16,14 +17,14 @@ defmodule Codex.DependencyBoundaryTest do
   end
 
   test "the standalone and publishable fallback uses the released CLI core" do
-    assert {:cli_subprocess_core, "~> 0.11.0"} =
+    assert {:cli_subprocess_core, "~> 0.12.0"} =
              List.keyfind(standalone_deps(), :cli_subprocess_core, 0)
   end
 
-  test "release coordinates match the 0.23.0 package contract" do
+  test "release coordinates match the 0.23.1 package contract" do
     project = Mix.Project.config()
 
-    assert project[:version] == "0.23.0"
+    assert project[:version] == "0.23.1"
     assert project[:elixir] == "~> 1.19"
   end
 
@@ -63,7 +64,7 @@ defmodule Codex.DependencyBoundaryTest do
       """
 
     {output, 0} =
-      System.cmd("elixir", ["-e", code],
+      System.cmd("elixir", ["-e", code, "hex.build"],
         cd: Path.expand("../..", __DIR__),
         env: [{"MIX_WORKSPACE_OPS_BOOTSTRAP", nil}, {"MIX_EXS", nil}],
         stderr_to_stdout: true

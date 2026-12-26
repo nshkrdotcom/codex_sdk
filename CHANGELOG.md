@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1] - 2026-12-25
+
+- Require `cli_subprocess_core ~> 0.12.0` for compatibility with ASM 0.18.0.
+- Use local Core for sibling development and Hex for package builds.
+- Require Plug 1.21.0 and refresh the dependency lock.
+
 ## [0.23.0] - 2026-12-18
 
 - Use thread/revert with a turn ID in place of count-based rollback. Preserve structured results on the app-server path, prefer completed final answers and decode compact exec tool attempts.
@@ -1220,6 +1226,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial design release.
 
+[0.23.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.23.0...v0.23.1
+[0.23.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.3...v0.23.0
 [0.22.3]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.2...v0.22.3
 [0.22.2]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.1...v0.22.2
 [0.22.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.0...v0.22.1

@@ -3,7 +3,7 @@ if bootstrap = System.get_env("MIX_WORKSPACE_OPS_BOOTSTRAP"), do: Code.require_f
 defmodule CodexSdk.MixProject do
   use Mix.Project
 
-  @version "0.23.0"
+  @version "0.23.1"
   @source_url "https://github.com/nshkrdotcom/codex_sdk"
   @homepage_url "https://hex.pm/packages/codex_sdk"
   @docs_url "https://hexdocs.pm/codex_sdk"
@@ -63,7 +63,7 @@ defmodule CodexSdk.MixProject do
       {:opentelemetry_exporter, "~> 1.11.0"},
       {:req, "~> 0.7.5"},
       {:oauth2, "~> 2.1.1"},
-      {:plug, "~> 1.20.6"},
+      {:plug, "~> 1.21.0"},
       {:bandit, "~> 1.16.0"},
       {:websockex, "~> 0.5.2"},
       {:toml, "~> 0.7.0"},
@@ -79,7 +79,7 @@ defmodule CodexSdk.MixProject do
   end
 
   defp cli_subprocess_core_dep do
-    workspace_dep({:cli_subprocess_core, "~> 0.11.0"})
+    workspace_dep({:cli_subprocess_core, "~> 0.12.0"})
   end
 
   defp description do
@@ -154,9 +154,20 @@ defmodule CodexSdk.MixProject do
   end
 
   defp workspace_dep(committed) do
-    if function_exported?(MixWorkspaceOpsBootstrap, :dep, 2),
-      do: apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__]),
-      else: committed
+    cond do
+      Enum.any?(System.argv(), &(&1 in ["hex.build", "hex.publish"])) ->
+        committed
+
+      function_exported?(MixWorkspaceOpsBootstrap, :dep, 2) ->
+        apply(MixWorkspaceOpsBootstrap, :dep, [committed, __DIR__])
+
+      "deps" not in Path.split(__DIR__) and
+          File.exists?(Path.expand("../cli_subprocess_core/mix.exs", __DIR__)) ->
+        {:cli_subprocess_core, path: "../cli_subprocess_core", override: true}
+
+      true ->
+        committed
+    end
   end
 
   defp package do

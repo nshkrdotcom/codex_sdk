@@ -13,7 +13,7 @@ An Elixir SDK for embedding OpenAI's Codex agent in applications and workflows.
 The SDK wraps the installed Codex CLI and supports streaming turns, session
 resumption, and app-server requests.
 
-SDK 0.23.0 supports GPT-6.3 Astra with `:persistent` reasoning on Codex CLI 0.177.1.
+SDK 0.23.1 supports GPT-6.3 Astra with `:persistent` reasoning on Codex CLI 0.177.1.
 GPT-6.2 Sol remains the default at medium effort.
 
 ## Guides
@@ -52,12 +52,12 @@ Add `codex_sdk` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:codex_sdk, "~> 0.23.0"}
+    {:codex_sdk, "~> 0.23.1"}
   ]
 end
 ```
 
-The 0.23 line requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.11.0`
+Version 0.23.1 requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.12.0`
 as its sole internal runtime dependency. The SDK continues to expose
 Codex-native APIs and core facades; callers do not need to depend directly on
 the underlying execution substrate.
