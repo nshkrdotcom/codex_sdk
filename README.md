@@ -1568,8 +1568,6 @@ mix run examples/live_cli_demo.exs "What is the capital of France?"
 
 ---
 
-<p align="center">Made with ❤️ and Elixir</p>
-
 ## Model Selection Contract
 
 `codex_sdk` no longer owns active model-selection policy. The only authoritative resolver/defaulting/validation path is `cli_subprocess_core` through `CliSubprocessCore.ModelRegistry.resolve/3`, `CliSubprocessCore.ModelRegistry.validate/2`, and `CliSubprocessCore.ModelRegistry.default_model/2`.
@@ -1592,6 +1590,8 @@ explicitly chooses that behavior.
 ## Observing cleanup
 
 Use `Codex.Runtime.Exec.start_attempt/2` to receive a dedicated session and a cleanup handle. A cancellation acknowledgment records a decision. A clean receipt confirms closure of the dedicated transport only. It cannot certify descendant or remote provider termination. Await the handle within 30 seconds of settlement.
+
+<p align="center">Made with ❤️ and Elixir</p>
 
 ## License
 
