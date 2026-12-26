@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.23.1] - 2026-12-25
@@ -582,7 +582,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Eliminated intermittent ETS access-rights crashes in thread stream/property flows during cancellation and cleanup paths.
 - Added regression coverage for cancellation registry registration, selective unregister behavior, and dead-process pruning.
 
-
 ## [0.9.0] - 2026-02-11
 
 ### Added
@@ -948,7 +947,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated README, API reference, and transport guides for MCP/skills/prompts parity
 
-
 ## [0.4.5] - 2025-12-30
 
 ### Added
@@ -1256,8 +1254,8 @@ Initial design release.
 [0.9.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.7.1...v0.7.2
-[0.7.1]: https://github.com/nshkrdotcom/codex_sdk/compare/0.7.0...v0.7.1
-[0.7.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.6.0...0.7.0
+[0.7.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.4.5...v0.5.0
 [0.4.5]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.4.4...v0.4.5

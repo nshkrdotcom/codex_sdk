@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/codex_sdk.svg" alt="Codex SDK Logo" width="200" height="200">
+  <img src="assets/codex_sdk.svg" alt="Codex SDK for Elixir" width="200" height="200">
+</p>
+
+<p align="center">
+  <a href="https://github.com/nshkrdotcom/codex_sdk"><img src="https://img.shields.io/badge/GitHub-nshkrdotcom%2Fcodex__sdk-24292e?logo=github" alt="GitHub"></a>
+  <a href="https://github.com/nshkrdotcom/codex_sdk/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 # Codex SDK for Elixir
-
-<p align="center">
-  <a href="https://github.com/nshkrdotcom/codex_sdk"><img src="https://img.shields.io/badge/GitHub-nshkrdotcom%2Fcodex_sdk-24292e?logo=github" alt="GitHub"/></a>
-  <a href="https://github.com/nshkrdotcom/codex_sdk/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"/></a>
-</p>
 
 An Elixir SDK for embedding OpenAI's Codex agent in applications and workflows.
 The SDK wraps the installed Codex CLI and supports streaming turns, session
@@ -1553,10 +1553,6 @@ mix run examples/live_cli_demo.exs "What is the capital of France?"
 - Browse the user guides on [HexDocs](https://hexdocs.pm/codex_sdk) or generate them with `mix docs`.
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md) summarises release history
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
 ## Acknowledgments
 
 - OpenAI team for the Codex CLI and agent technology
@@ -1590,3 +1586,7 @@ orchestration layers infer them from ad hoc behavior.
 The intended recovery posture is to prefer exact thread resumption when a concrete provider session
 id is available, and only fall back to looser “latest session” continuation when the caller
 explicitly chooses that behavior.
+
+## License
+
+Licensed under the [MIT License](LICENSE).

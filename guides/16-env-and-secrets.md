@@ -46,4 +46,4 @@ Two executable guards backstop review:
   positive may use `# secret-safe:` on the matching line or immediately above
   it.
 
-Both guards run in `mix ci`; the full release gate also runs them directly.
+Both guards run in `mix ci`.

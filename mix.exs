@@ -195,8 +195,6 @@ defmodule CodexSdk.MixProject do
         "**/*.plt.hash",
         "priv/plts/**",
         "examples/_output/**",
-        "examples/LIVE_EXAMPLES_PROMPT.md",
-        "guides/provider_behavior_manifest.md",
         ".DS_Store"
       ]
     ]
