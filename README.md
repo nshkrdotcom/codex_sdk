@@ -13,7 +13,7 @@ An Elixir SDK for embedding OpenAI's Codex agent in applications and workflows.
 The SDK wraps the installed Codex CLI and supports streaming turns, session
 resumption, and app-server requests.
 
-SDK 0.23.1 supports GPT-6.3 Astra with `:persistent` reasoning on Codex CLI 0.177.1.
+SDK 0.24.0 supports GPT-6.3 Astra with `:persistent` reasoning on Codex CLI 0.177.1.
 GPT-6.2 Sol remains the default at medium effort.
 
 ## Guides
@@ -52,12 +52,12 @@ Add `codex_sdk` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:codex_sdk, "~> 0.23.1"}
+    {:codex_sdk, "~> 0.24.0"}
   ]
 end
 ```
 
-Version 0.23.1 requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.12.0`
+Version 0.24.0 requires Elixir 1.19 and uses `cli_subprocess_core ~> 0.13.0`
 as its sole internal runtime dependency. The SDK continues to expose
 Codex-native APIs and core facades; callers do not need to depend directly on
 the underlying execution substrate.
@@ -1586,6 +1586,10 @@ orchestration layers infer them from ad hoc behavior.
 The intended recovery posture is to prefer exact thread resumption when a concrete provider session
 id is available, and only fall back to looser “latest session” continuation when the caller
 explicitly chooses that behavior.
+
+## Observing cleanup
+
+Use `Codex.Runtime.Exec.start_attempt/2` to receive a dedicated session and a cleanup handle. A cancellation acknowledgment records a decision. A clean receipt confirms closure of the dedicated transport only. It cannot certify descendant or remote provider termination. Await the handle within 30 seconds of settlement.
 
 ## License
 

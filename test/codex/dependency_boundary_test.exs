@@ -17,14 +17,14 @@ defmodule Codex.DependencyBoundaryTest do
   end
 
   test "the standalone and publishable fallback uses the released CLI core" do
-    assert {:cli_subprocess_core, "~> 0.12.0"} =
+    assert {:cli_subprocess_core, "~> 0.13.0"} =
              List.keyfind(standalone_deps(), :cli_subprocess_core, 0)
   end
 
-  test "release coordinates match the 0.23.1 package contract" do
+  test "release coordinates match the 0.24.0 package contract" do
     project = Mix.Project.config()
 
-    assert project[:version] == "0.23.1"
+    assert project[:version] == "0.24.0"
     assert project[:elixir] == "~> 1.19"
   end
 

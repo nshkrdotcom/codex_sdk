@@ -13,6 +13,32 @@ defmodule Codex.Runtime.ExecTest do
 
   import Codex.Test.ModelFixtures
 
+  @tag :tmp_dir
+  test "a dedicated runtime attempt observes cancellation separately from close", %{tmp_dir: dir} do
+    path = Path.join(dir, "fixture")
+    File.write!(path, "#!/bin/sh\nexec sleep 30\n")
+    File.chmod!(path, 0o755)
+
+    {:ok, config} =
+      Options.new(%{api_key: "test", codex_path_override: path, model: default_model()})
+
+    {:ok, opts} = ExecOptions.new(%{codex_opts: config})
+
+    assert {:ok, session, info, h} =
+             Exec.start_attempt(
+               exec_opts: opts,
+               input: "fixture",
+               subscriber: {self(), make_ref()}
+             )
+
+    refute Map.has_key?(info, :attempt)
+
+    assert {:ok, %{decision: :cancelled, cleanup: %{status: :clean}}} =
+             CliSubprocessCore.Attempt.close(h)
+
+    assert :ok = Exec.close(session)
+  end
+
   test "project_event projects raw Codex events and enriches thread metadata" do
     {:ok, codex_opts} =
       Options.new(%{

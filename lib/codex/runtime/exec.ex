@@ -43,9 +43,13 @@ defmodule Codex.Runtime.Exec do
     "transport_error" => :transport_error
   }
 
+  def start_attempt(opts, control \\ []),
+    do: CliSubprocessCore.Attempt.start(__MODULE__, opts, control)
+
   @impl true
   def start_session(opts) when is_list(opts) do
     with {:ok, session_opts} <- build_session_options(opts) do
+      session_opts = Keyword.merge(session_opts, Keyword.take(opts, [:attempt]))
       Session.start_session(session_opts)
     end
   end

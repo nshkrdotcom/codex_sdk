@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0] - 2026-12-25
+
+### Added
+
+- Use `Runtime.Exec.start_attempt/2` to receive a dedicated session and a cleanup handle.
+
 ## [0.23.1] - 2026-12-25
 
 - Require `cli_subprocess_core ~> 0.12.0` for compatibility with ASM 0.18.0.
@@ -1224,6 +1230,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial design release.
 
+[0.24.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.3...v0.23.0
 [0.22.3]: https://github.com/nshkrdotcom/codex_sdk/compare/v0.22.2...v0.22.3
