@@ -1591,8 +1591,6 @@ explicitly chooses that behavior.
 
 Use `Codex.Runtime.Exec.start_attempt/2` to receive a dedicated session and a cleanup handle. A cancellation acknowledgment records a decision. A clean receipt confirms closure of the dedicated transport only. It cannot certify descendant or remote provider termination. Await the handle within 30 seconds of settlement.
 
-<p align="center">Made with ❤️ and Elixir</p>
-
 ## License
 
 Licensed under the [MIT License](LICENSE).
