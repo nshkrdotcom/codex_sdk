@@ -266,6 +266,12 @@ defmodule Codex.ExecTest do
       )
 
     assert {:ok, codex_opts} = Options.new(%{governed_authority: authority})
+    {:ok, launch} = ExecOptions.new(%{codex_opts: codex_opts, cancellation_token: token})
+
+    assert {:ok, %{args: args}} =
+             RuntimeExec.render_for_test(exec_opts: launch, input: "cancel cleanup")
+
+    refute "--cancellation-token" in args
 
     assert {:ok, _result} =
              Exec.run("cancel cleanup", %{
@@ -389,7 +395,8 @@ defmodule Codex.ExecTest do
 
     assert ~s(model_provider="ollama") in flag_values(args, "--config")
 
-    assert Enum.any?(args, &(&1 == "--full-auto"))
+    assert "--approve-for-me" in args
+    refute "--full-auto" in args
 
     assert fetch_flag_value(args, "--output-last-message") == "/tmp/last_message.txt"
 

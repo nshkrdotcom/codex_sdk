@@ -1,5 +1,16 @@
 # Examples and Usage Patterns
 
+## Codex CLI 0.180.0
+
+Run `mix run examples/live_exec_0180.exs` from the SDK checkout after `codex login`.
+The example reads configuration without printing it, requests compact feature states
+and starts a low-effort turn with memory reads and subagents disabled. It forks by
+the returned ID and verifies the next turn resumes the fork. It creates real local
+history and consumes three model turns. Use `mix run examples/live_web_search_modes.exs indexed`
+to try indexed search separately. Place example-specific flags after a literal `--`
+in the script arguments, for example `mix run examples/live_tooling_guardrails_approvals.exs -- --deny`.
+
+
 This document provides comprehensive examples demonstrating common use cases and patterns for the Elixir Codex SDK. Runnable counterparts live under `/examples`; each script can be executed with `mix run examples/<name>.exs ...`.
 
 Auth defaults: CLI-backed examples prefer `CODEX_API_KEY` (or `auth.json`
@@ -483,7 +494,7 @@ end
 
 ### Agent Runner Loop
 
-Run a prompt through the SDK agent runner. Codex CLI 0.172.0 does not accept
+Run a prompt through the SDK agent runner. Codex CLI 0.180.0 does not accept
 legacy continuation tokens. For a follow-up prompt, use the returned thread.
 
 ```elixir
@@ -814,7 +825,7 @@ end
 
 Configure based on environment.
 
-The SDK default model is derived from the shared `CliSubprocessCore.ModelRegistry` catalog after applying auth-mode filtering and environment overrides (`CODEX_MODEL`, `OPENAI_DEFAULT_MODEL`, then `CODEX_MODEL_DEFAULT`). With the shared catalog selected for this SDK, the bundled default is `gpt-6.2-sol` at medium effort. Model data is owned by the selected `cli_subprocess_core` dependency; this SDK does not ship a second catalog copy. Config layering still applies across system `/etc/codex/config.toml`, user `$CODEX_HOME/config.toml`, repo `.codex/config.toml`, and cwd `config.toml` project layers, with trust-aware enablement and configurable project-root markers.
+The SDK default model is derived from the shared `CliSubprocessCore.ModelRegistry` catalog after applying auth-mode filtering and environment overrides (`CODEX_MODEL`, `OPENAI_DEFAULT_MODEL`, then `CODEX_MODEL_DEFAULT`). With the shared catalog selected for this SDK, the bundled default is `gpt-6.3-astra` at low effort. Model data is owned by the selected `cli_subprocess_core` dependency; this SDK does not ship a second catalog copy. Config layering still applies across system `/etc/codex/config.toml`, user `$CODEX_HOME/config.toml`, repo `.codex/config.toml`, and cwd `config.toml` project layers, with trust-aware enablement and configurable project-root markers.
 
 For provider parity, layered config also honors `openai_base_url` and user-defined
 `[model_providers.<id>]` entries. See `examples/live_config_overrides.exs` and
@@ -1446,7 +1457,7 @@ mix run examples/plugin_scaffold.exs
 ## Additional Live Examples
 
 - `examples/live_cli_passthrough.exs` — direct wrappers for `completion`, `features`, `login status`, and arbitrary raw `codex` argv
-- `examples/live_cli_session.exs` — PTY-backed root `codex` prompt mode via `Codex.CLI.interactive/2`
+- `examples/live_cli_session.exs` — headless JSONL via `Codex.CLI.start/2` with read-only sandboxing
 - `examples/live_oauth_login.exs` — native OAuth status/login/refresh demo with an isolated temporary `CODEX_HOME`; it prints the browser authorization URL, supports `--browser`, `--device`, and `--no-browser`, and can optionally show memory-mode app-server auth
 - `examples/live_collaboration_modes.exs` — opts into app-server `experimentalApi`, lists collaboration presets, and runs a turn with the server-advertised preset settings and built-in preset instructions when the connected build advertises `collaborationMode/list`
 - `examples/live_subagent_host_controls.exs` — enables `features.multi_agent`, runs a one-parent -> one-child workflow, exercises the full `Codex.Subagents` helper surface, and then drives `spawn_agent`, `send_input`, `resume_agent`, `wait`, and `close_agent` across live parent turns
@@ -1492,12 +1503,11 @@ used to derive `needs_auth`, and no prior Codex login or plugin install is requi
 `request_permissions: true` for live permissions requests on an `experimental_api: true`
 connection, provisions a disposable temp workspace plus temporary `CODEX_HOME`, enables the
 under-development approval feature flags only inside that isolated home, retries without
-experimental fields when the connected build rejects them, and falls back to printing the exact
-structured grant payload when live permissions events are unavailable. It also surfaces typed
+experimental fields when the connected build rejects them, and reports a skip when live permissions events are unavailable. It also surfaces typed
 command/file approval request events, guardian review, and `serverRequest/resolved` events without
 writing inside this repository. `live_marketplace_management.exs` provisions the same kind of
-isolated temporary home pattern for marketplace acquisition, while `live_app_server_mcp.exs` and
-`live_mcp_and_sessions.exs` print original MCP tool names alongside sanitized qualified names.
+isolated temporary home pattern for marketplace acquisition, while `live_app_server_mcp.exs` prints qualified MCP tool names.
+`live_mcp_and_sessions.exs` resumes a real thread using the first page of MCP inventory.
 
 Minimal usage with existing thread APIs:
 

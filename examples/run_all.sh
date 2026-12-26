@@ -237,6 +237,7 @@ ssh_requires_cwd_cli_examples=(
 
 local_only_cli_examples=(
   "examples/live_parity_0172.exs"
+  "examples/live_exec_0180.exs"
   "examples/live_remote_parity_0172.exs"
   "examples/structured_output.exs"
   "examples/live_app_server_plugins.exs"

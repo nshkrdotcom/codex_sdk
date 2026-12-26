@@ -6,6 +6,28 @@ defmodule Codex.AppServer.Params do
   alias Codex.Protocol.CollaborationMode
   alias Codex.Protocol.TextElement
 
+  @deferral_keys %{
+    :command_execution => "commandExecution",
+    :mcp_tool_call => "mcpToolCall",
+    "commandExecution" => "commandExecution",
+    "mcpToolCall" => "mcpToolCall"
+  }
+  def output_deferral(_, nil), do: {:ok, nil}
+
+  def output_deferral(turn, values) when is_binary(turn) and turn != "" and is_map(values) do
+    Enum.reduce_while(values, {:ok, %{}}, fn {key, v}, {:ok, acc} ->
+      case Map.fetch(@deferral_keys, key) do
+        {:ok, k} when is_boolean(v) and not is_map_key(acc, k) ->
+          {:cont, {:ok, Map.put(acc, k, v)}}
+
+        _ ->
+          {:halt, {:error, :invalid_output_deferral}}
+      end
+    end)
+  end
+
+  def output_deferral(_, _), do: {:error, :invalid_output_deferral}
+
   @spec normalize_map(map() | keyword() | nil) :: map()
   def normalize_map(nil), do: %{}
   def normalize_map(%{} = map), do: map

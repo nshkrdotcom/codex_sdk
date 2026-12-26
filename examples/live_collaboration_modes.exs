@@ -259,33 +259,8 @@ defmodule LiveCollaborationModes do
     end
   end
 
-  defp resolve_selected_effort(selected_mode, model) do
-    case {ExamplesSupport.ollama_mode?(), selected_mode.reasoning_effort} do
-      {true, _effort} ->
-        {nil, " (Ollama mode does not force a reasoning effort)"}
-
-      {false, effort} when not is_nil(effort) ->
-        note =
-          if effort == :low do
-            " (advertised by the server preset)"
-          else
-            " (advertised by the server preset; this intentionally overrides the runtime default)"
-          end
-
-        {effort, note}
-
-      {false, _effort} when is_nil(model) ->
-        {nil,
-         " (server omitted effort; deferring to the installed codex CLI/model default)"}
-
-      _ ->
-        effort = ExamplesSupport.example_reasoning(Models.default_reasoning_effort(model))
-
-        note =
-          " (server omitted effort; using the selected model default)"
-
-        {effort, note}
-    end
+  defp resolve_selected_effort(_selected_mode, _model) do
+    {ExamplesSupport.example_reasoning(:low), " (example preference)"}
   end
 
   defp unsupported_capability?(message) do

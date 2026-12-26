@@ -14,6 +14,7 @@ defmodule Codex.Items do
     ContextCompaction,
     DynamicToolCall,
     Error,
+    ExecMarker,
     FileChange,
     GhostSnapshot,
     ImageGeneration,
@@ -87,6 +88,7 @@ defmodule Codex.Items do
           | UserMessage.t()
           | ImageView.t()
           | ReviewMode.t()
+          | ExecMarker.t()
           | ToolCall.t()
           | McpToolCall.t()
           | DynamicToolCall.t()
@@ -201,6 +203,8 @@ defmodule Codex.Items do
             required(:path) => String.t(),
             required(:kind) => change_kind(),
             optional(:diff) => String.t(),
+            optional(:path_uri) => String.t() | nil,
+            optional(:move_path_uri) => String.t() | nil,
             optional(:move_path) => String.t() | nil
           }
 
@@ -211,6 +215,18 @@ defmodule Codex.Items do
             type: :file_change,
             changes: [change()],
             status: status()
+          }
+  end
+
+  defmodule ExecMarker do
+    @moduledoc "An Exec history marker. Function output records do not request a new tool call."
+    defstruct [:id, :type, :name, :kind]
+
+    @type t :: %__MODULE__{
+            id: String.t() | nil,
+            type: :function_call_output | :hook_prompt | :sub_agent_activity,
+            name: String.t() | nil,
+            kind: String.t() | nil
           }
   end
 
@@ -231,6 +247,7 @@ defmodule Codex.Items do
               server: nil,
               tool: nil,
               arguments: nil,
+              progress: nil,
               mcp_app_resource_uri: nil,
               result: nil,
               error: nil,
@@ -245,6 +262,7 @@ defmodule Codex.Items do
             server: String.t(),
             tool: String.t(),
             arguments: map() | list() | nil,
+            progress: String.t() | nil,
             mcp_app_resource_uri: String.t() | nil,
             result: map() | nil,
             error: map() | nil,
@@ -545,6 +563,17 @@ defmodule Codex.Items do
   def parse!(%{"type" => "image_view"} = map), do: parse_image_view(map)
   def parse!(%{"type" => "review_mode"} = map), do: parse_review_mode(map)
 
+  def parse!(%{"type" => "function_call_output"} = map),
+    do: %ExecMarker{id: get(map, :id), type: :function_call_output, name: get(map, :name)}
+
+  def parse!(%{"type" => "hook_prompt"} = map),
+    do: %ExecMarker{id: get(map, :id), type: :hook_prompt}
+
+  def parse!(%{"type" => "sub_agent_activity"} = map),
+    do: %ExecMarker{id: get(map, :id), type: :sub_agent_activity, kind: get(map, :kind)}
+
+  def parse!(%{"type" => "collab_tool_call"} = map), do: parse_collab_agent_tool_call(map)
+
   def parse!(%{"type" => "tool_call"} = map),
     do: %ToolCall{id: get(map, :id), tool: get(map, :tool)}
 
@@ -622,6 +651,8 @@ defmodule Codex.Items do
           "kind" => kind_to_string(kind, @file_change_kind_map)
         }
         |> maybe_put("diff", Map.get(change, :diff))
+        |> maybe_put("path_uri", Map.get(change, :path_uri))
+        |> maybe_put("move_path_uri", Map.get(change, :move_path_uri))
         |> maybe_put("move_path", Map.get(change, :move_path))
       end)
     )
@@ -643,6 +674,12 @@ defmodule Codex.Items do
     |> maybe_put("review", item.review)
   end
 
+  def to_map(%ExecMarker{} = item) do
+    base_item_map(item, Atom.to_string(item.type))
+    |> maybe_put("name", item.name)
+    |> maybe_put("kind", item.kind)
+  end
+
   def to_map(%ToolCall{} = item),
     do: base_item_map(item, "tool_call") |> maybe_put("tool", item.tool)
 
@@ -651,6 +688,7 @@ defmodule Codex.Items do
     |> maybe_put("server", item.server)
     |> maybe_put("tool", item.tool)
     |> maybe_put("arguments", item.arguments)
+    |> maybe_put("progress", item.progress)
     |> maybe_put("mcp_app_resource_uri", item.mcp_app_resource_uri)
     |> maybe_put("result", item.result)
     |> maybe_put("error", item.error)
@@ -819,6 +857,8 @@ defmodule Codex.Items do
             diff: get(change, :diff),
             move_path: get(change, :move_path)
           }
+          |> maybe_put(:path_uri, get(change, :path_uri))
+          |> maybe_put(:move_path_uri, get(change, :move_path_uri))
         end)
     }
   end
@@ -851,6 +891,7 @@ defmodule Codex.Items do
       server: get(map, :server) || "",
       tool: get(map, :tool) || "",
       arguments: get(map, :arguments),
+      progress: get(map, :progress),
       mcp_app_resource_uri: get(map, :mcp_app_resource_uri),
       result: get(map, :result),
       error: get(map, :error),

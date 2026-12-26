@@ -91,6 +91,7 @@ defmodule Codex.AppServer.ConnectionTest do
     {:ok, conn} =
       Connection.start_link(codex_opts,
         cwd: cwd,
+        forced_login_method: :chatgpt,
         env: [CODEX_HOME: "/tmp/ignored-home"],
         process_env:
           Map.merge(AppServerSubprocess.process_env(AppServerSubprocess.current!()), %{
@@ -110,6 +111,7 @@ defmodule Codex.AppServer.ConnectionTest do
 
     assert %CliSubprocessCore.Command{} = command = Keyword.fetch!(start_opts, :command)
     assert command.cwd == cwd
+    assert Enum.take(command.args, 3) == ["app-server", "--forced-login-method", "chatgpt"]
 
     env =
       Map.new(command.env)
@@ -218,6 +220,12 @@ defmodule Codex.AppServer.ConnectionTest do
       {:ok, base_opts} = Options.new(%{governed_authority: authority})
 
       codex_opts = AppServerSubprocess.codex_opts(base_opts, AppServerSubprocess.current!())
+
+      assert {:error, {:governed_option_supplementation, :app_server, :forced_login_method}} =
+               Connection.start_link(codex_opts,
+                 forced_login_method: :chatgpt,
+                 init_timeout_ms: 200
+               )
 
       assert {:error, {:governed_clear_env_required, :app_server, false}} =
                Connection.start_link(codex_opts,

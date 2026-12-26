@@ -10,6 +10,18 @@ defmodule Codex.AppServer.Account do
   alias Codex.Runtime.Env, as: RuntimeEnv
 
   @type connection :: pid()
+
+  @doc "Dismiss an organization message for a specific scope on the connected account."
+  @spec dismiss_organization_message(connection(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, term()}
+  def dismiss_organization_message(conn, message_id, scope_id)
+      when is_pid(conn) and is_binary(message_id) and is_binary(scope_id) do
+    Connection.request(conn, "account/organizationMessages/dismiss", %{
+      "messageId" => message_id,
+      "scopeId" => scope_id
+    })
+  end
+
   @login_type_map %{
     "chatgpt" => :chatgpt,
     "chatgptAuthTokens" => :chatgpt,

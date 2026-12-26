@@ -6,7 +6,7 @@ alias CodexExamples.Support
 
 Support.init!()
 
-alias Codex.{AppServer, Items, Options, Thread}
+alias Codex.{AppServer, Items, Thread}
 
 defmodule LivePersonality do
   @moduledoc false

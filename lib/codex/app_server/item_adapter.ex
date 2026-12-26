@@ -189,6 +189,8 @@ defmodule Codex.AppServer.ItemAdapter do
   defp normalize_file_changes(changes) when is_list(changes) do
     Enum.map(changes, fn change ->
       %{path: Map.get(change, "path") || "", kind: :update}
+      |> maybe_put(:path_uri, change["pathUri"])
+      |> maybe_put(:move_path_uri, if(is_map(change["kind"]), do: change["kind"]["movePathUri"]))
       |> maybe_put(:diff, Map.get(change, "diff"))
       |> then(fn base ->
         kind = Map.get(change, "kind")

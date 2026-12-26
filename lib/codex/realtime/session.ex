@@ -10,7 +10,7 @@ defmodule Codex.Realtime.Session do
       # Define an agent
       agent = %Codex.Realtime.Agent{
         name: "Assistant",
-        model: "gpt-4o-realtime-preview",
+        model: "gpt-realtime-2.1",
         instructions: "Be helpful and concise."
       }
 
@@ -875,7 +875,9 @@ defmodule Codex.Realtime.Session do
 
       {:ok, to_agent} ->
         from_agent = state.agent
-        state = %{state | agent: to_agent}
+        # A forced transfer tool belongs to the outgoing agent only.
+        config = release_forced_choice(state.run_config)
+        state = %{state | agent: to_agent, run_config: config}
 
         send_initial_config(state)
         notify_subscribers(state, Events.handoff(from_agent, to_agent, state.context))
@@ -890,6 +892,11 @@ defmodule Codex.Realtime.Session do
         {:ok, state, "Error: Handoff failed - #{format_reason(reason)}"}
     end
   end
+
+  defp release_forced_choice(%{model_settings: %{tool_choice: {:function, _}}} = config),
+    do: put_in(config.model_settings.tool_choice, :auto)
+
+  defp release_forced_choice(config), do: config
 
   defp resolve_handoff_target(agent, tool_name, arguments_json, context) do
     case find_handoff(get_agent_handoffs(agent), tool_name) do

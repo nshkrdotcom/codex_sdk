@@ -260,7 +260,7 @@ defmodule Codex.Tools.ShellTool do
   defp do_build_command_invocation(command, cwd) when is_list(command) do
     with {:ok, normalized} <- normalize_command(command),
          [exe | rest] <- normalized do
-      {:ok, Command.new(exe, rest, cwd: cwd)}
+      {:ok, Command.new(resolve_executable(exe), rest, cwd: cwd)}
     end
   end
 
@@ -275,6 +275,10 @@ defmodule Codex.Tools.ShellTool do
 
   defp do_build_command_invocation(_command, _cwd),
     do: {:error, {:invalid_argument, :command}}
+
+  defp resolve_executable(exe) do
+    if Path.basename(exe) == exe, do: System.find_executable(exe) || exe, else: exe
+  end
 
   defp normalize_timeout_ms(:infinity), do: {:ok, :infinity}
 

@@ -1,5 +1,25 @@
 # App-server Transport (JSON-RPC over stdio or websocket)
 
+## Codex 0.180.0 request options
+
+Use `AppServer.config_read(conn, exclude_origins: true)` to omit origin data.
+Pass `names`, `compact: true` or `thread_id` to `experimental_feature_list/2`.
+Compact pages return rows under `"states"`, which can be absent on an empty page.
+Turn and item listing accept `defer_images`. For one turn, pass
+`turn_id: id, defer_output: %{command_execution: true, mcp_tool_call: false}`
+to `thread_items_list/3`. Recover full output with
+`AppServer.thread_items_read(conn, thread_id, id, item_ids)` for 1 to 100 IDs.
+A bare boolean is invalid for `defer_output`.
+Check server capabilities before depending on experimental fields.
+
+The optional connection setting `forced_login_method` accepts `:api` or `:chatgpt`.
+To refresh a cached picker on builds that emit `model/list/changed`, subscribe
+without a thread filter and call `model_list/2` again. The bundled catalog stays
+fixed. Plugin summaries retain `installed_path` when supplied. To explicitly
+dismiss a message on the connected account, call
+`Codex.AppServer.Account.dismiss_organization_message(conn, message_id, scope_id)`.
+
+
 This guide covers using the **stateful** `codex app-server` transport from Elixir via `Codex.AppServer`.
 
 The SDK supports two external Codex transports:
@@ -663,9 +683,7 @@ prior Codex login, does not mutate your real `$CODEX_HOME`, and prints
 permissions approvals with granular `request_permissions: true`, launches the
 child inside a disposable temp workspace plus temporary `CODEX_HOME`, enables
 the under-development approval feature flags only in that isolated home, retries
-without `experimentalApi` when the connected build rejects it, and prints a
-deterministic structured-grant fallback when live permissions requests are still
-unavailable.
+without `experimentalApi` when the connected build rejects it, and reports a skip when no live permissions request arrives.
 The SDK accepts both `%{type: :granular, ...}` and `%{granular: %{...}}` for these approval
 policies and now rejects malformed granular maps instead of silently omitting `approvalPolicy`.
 MCP-qualified tool names shown to OpenAI are sanitized to ASCII alphanumerics plus `_` and `-`

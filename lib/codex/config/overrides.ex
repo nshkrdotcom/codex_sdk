@@ -334,6 +334,9 @@ defmodule Codex.Config.Overrides do
       :disabled ->
         if web_search_mode_explicit?(opts), do: "disabled", else: nil
 
+      :indexed ->
+        "indexed"
+
       :cached ->
         "cached"
 
@@ -351,6 +354,7 @@ defmodule Codex.Config.Overrides do
   defp normalize_web_search_mode("disabled"), do: :disabled
   defp normalize_web_search_mode(:cached), do: :cached
   defp normalize_web_search_mode("cached"), do: :cached
+  defp normalize_web_search_mode(v) when v in [:indexed, "indexed"], do: :indexed
   defp normalize_web_search_mode(:live), do: :live
   defp normalize_web_search_mode("live"), do: :live
   defp normalize_web_search_mode(_), do: nil
@@ -362,14 +366,11 @@ defmodule Codex.Config.Overrides do
   defp web_search_mode_explicit?(_), do: false
 
   defp web_search_request_override(%ThreadOptions{} = opts) do
-    case thread_value(opts, :web_search_mode) do
+    case normalize_web_search_mode(thread_value(opts, :web_search_mode)) do
       :live -> true
-      "live" -> true
+      :indexed -> nil
       :cached -> nil
-      "cached" -> nil
       :disabled -> nil
-      "disabled" -> nil
-      nil -> thread_value(opts, :web_search_enabled)
       _ -> thread_value(opts, :web_search_enabled)
     end
   end

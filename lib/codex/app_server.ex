@@ -653,6 +653,7 @@ defmodule Codex.AppServer do
         Params.sort_direction(Keyword.get(opts, :sort_direction))
       )
       |> Params.put_optional("itemsView", Params.turn_items_view(Keyword.get(opts, :items_view)))
+      |> Params.put_optional("deferImages", Keyword.get(opts, :defer_images))
 
     Connection.request(conn, "thread/turns/list", params, timeout_ms: timeout_ms)
   end
@@ -671,8 +672,37 @@ defmodule Codex.AppServer do
         "sortDirection",
         Params.sort_direction(Keyword.get(opts, :sort_direction))
       )
+      |> Params.put_optional("deferImages", Keyword.get(opts, :defer_images))
 
-    Connection.request(conn, "thread/items/list", params, timeout_ms: timeout_ms)
+    with {:ok, deferral} <- Params.output_deferral(params["turnId"], opts[:defer_output]) do
+      Connection.request(
+        conn,
+        "thread/items/list",
+        Params.put_optional(params, "deferOutput", deferral),
+        timeout_ms: timeout_ms
+      )
+    end
+  end
+
+  @doc "Read one to 100 persisted items from a single turn, including previously deferred output."
+  @spec thread_items_read(connection(), String.t(), String.t(), [String.t()], keyword()) ::
+          {:ok, map()} | {:error, term()}
+  def thread_items_read(conn, thread_id, turn_id, ids, opts \\ [])
+      when is_pid(conn) and is_binary(thread_id) and is_binary(turn_id) and is_list(ids) do
+    with true <- length(ids) in 1..100 and Enum.all?(ids, &(is_binary(&1) and &1 != "")),
+         {:ok, deferral} <- Params.output_deferral(turn_id, opts[:defer_output]) do
+      params =
+        %{"threadId" => thread_id, "turnId" => turn_id, "itemIds" => ids}
+        |> Params.put_optional("deferImages", opts[:defer_images])
+        |> Params.put_optional("deferOutput", deferral)
+
+      Connection.request(conn, "thread/items/read", params,
+        timeout_ms: Keyword.get(opts, :timeout_ms, 30_000)
+      )
+    else
+      false -> {:error, :invalid_item_ids}
+      error -> error
+    end
   end
 
   @spec thread_search(connection(), keyword()) :: {:ok, map()} | {:error, term()}
@@ -1818,6 +1848,9 @@ defmodule Codex.AppServer do
       %{}
       |> Params.put_optional("cursor", Keyword.get(opts, :cursor))
       |> Params.put_optional("limit", Keyword.get(opts, :limit))
+      |> Params.put_optional("threadId", Keyword.get(opts, :thread_id))
+      |> Params.put_optional("compact", Keyword.get(opts, :compact))
+      |> Params.put_optional("names", Keyword.get(opts, :names))
 
     Connection.request(conn, "experimentalFeature/list", params, timeout_ms: 30_000)
   end
@@ -1835,6 +1868,7 @@ defmodule Codex.AppServer do
     params =
       %{"includeLayers" => !!Keyword.get(opts, :include_layers, false)}
       |> Params.put_optional("cwd", Keyword.get(opts, :cwd))
+      |> Params.put_optional("excludeOrigins", Keyword.get(opts, :exclude_origins))
 
     Connection.request(conn, "config/read", params, timeout_ms: 10_000)
   end

@@ -546,6 +546,7 @@ defmodule Codex.Protocol.Plugin.Summary do
     "name",
     "source",
     "installed",
+    "installedPath",
     "enabled",
     "installPolicy",
     "installPolicySource",
@@ -559,6 +560,7 @@ defmodule Codex.Protocol.Plugin.Summary do
               "name" => Helpers.required_string(),
               "source" => Conventions.any_map(),
               "installed" => Zoi.boolean(),
+              "installedPath" => Helpers.optional_string(),
               "enabled" => Zoi.boolean(),
               "installPolicy" => InstallPolicy.schema(),
               "installPolicySource" => Zoi.optional(InstallPolicySource.schema()),
@@ -574,6 +576,7 @@ defmodule Codex.Protocol.Plugin.Summary do
     field(:name, String.t(), enforce: true)
     field(:source, Source.t(), enforce: true)
     field(:installed, boolean(), enforce: true)
+    field(:installed_path, String.t() | nil)
     field(:enabled, boolean(), enforce: true)
     field(:install_policy, InstallPolicy.t(), enforce: true)
     field(:install_policy_source, InstallPolicySource.t() | nil)
@@ -616,6 +619,7 @@ defmodule Codex.Protocol.Plugin.Summary do
       "installPolicy" => InstallPolicy.to_wire(value.install_policy),
       "authPolicy" => AuthPolicy.to_wire(value.auth_policy)
     }
+    |> Helpers.maybe_put("installedPath", value.installed_path)
     |> Helpers.maybe_put(
       "installPolicySource",
       encode_install_policy_source(value.install_policy_source)
@@ -633,6 +637,7 @@ defmodule Codex.Protocol.Plugin.Summary do
       name: Map.fetch!(known, "name"),
       source: Helpers.parse_nested(Map.fetch!(known, "source"), Source),
       installed: Map.fetch!(known, "installed"),
+      installed_path: Map.get(known, "installedPath"),
       enabled: Map.fetch!(known, "enabled"),
       install_policy: Map.fetch!(known, "installPolicy"),
       install_policy_source: Map.get(known, "installPolicySource"),

@@ -5,6 +5,11 @@ defmodule Codex.Tools.ShellToolTest do
   alias Codex.Tools
   alias Codex.Tools.ShellTool
 
+  test "argv execution resolves bare programs without shell expansion" do
+    assert {:ok, "$HOME\n", 0} = ShellTool.default_executor(["echo", "$HOME"], nil, 2000)
+    assert {:error, :timeout} = ShellTool.default_executor(["sleep", "3"], nil, 100)
+  end
+
   setup do
     Tools.reset!()
     Tools.reset_metrics()

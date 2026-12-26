@@ -3,7 +3,7 @@
 #
 # Demonstrates the fully-featured Shell hosted tool with:
 # - Default executor using CliSubprocessCore.Command
-# - Custom executor for testing/mocking
+# - Custom executor for echo
 # - Approval integration
 # - Timeout handling
 # - Output truncation
@@ -116,20 +116,18 @@ end
 Tools.reset!()
 
 # -----------------------------------------------------------------------------
-# 6. Custom executor for testing
+# 6. Custom executor for echo
 # -----------------------------------------------------------------------------
-IO.puts("\n6. Custom executor for testing/mocking")
+IO.puts("\n6. Custom executor for echo")
 IO.puts("-" |> String.duplicate(50))
 
-mock_executor = fn %{"command" => cmd}, _ctx, _meta ->
-  formatted = if is_list(cmd), do: Enum.join(cmd, " "), else: cmd
-  IO.puts("  [Mock executor called with: #{formatted}]")
-  {:ok, %{"output" => "Mocked output for: #{formatted}", "exit_code" => 0}}
+executor = fn %{"command" => ["echo", value]}, _ctx, _meta ->
+  {output, status} = System.cmd("echo", [value])
+  {:ok, %{output: output, exit_code: status}}
 end
 
-{:ok, _} = Tools.register(ShellTool, executor: mock_executor)
-
-{:ok, result} = Tools.invoke("shell", %{"command" => ["echo", "any-command"]}, %{})
+{:ok, _} = Tools.register(ShellTool, executor: executor)
+{:ok, result} = Tools.invoke("shell", %{"command" => ["echo", "live"]}, %{})
 IO.puts("Output: #{result["output"]}")
 
 Tools.reset!()
@@ -214,7 +212,7 @@ Features demonstrated:
 - Working directory (workdir) support
 - Output truncation for large outputs
 - Approval callback integration (allow/deny)
-- Custom executor for testing/mocking
+- Custom executor for echo
 - Timeout handling for long-running commands
 - Combined options usage
 - Direct invocation without registry

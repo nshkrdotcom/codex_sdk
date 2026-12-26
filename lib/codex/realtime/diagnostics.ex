@@ -140,6 +140,7 @@ defmodule Codex.Realtime.Diagnostics do
       "type" => "response.create",
       "response" => %{
         "conversation" => "none",
+        "output_modalities" => ["text"],
         "input" => [
           %{
             "type" => "message",

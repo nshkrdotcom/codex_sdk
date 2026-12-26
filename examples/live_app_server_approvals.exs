@@ -317,25 +317,8 @@ defmodule CodexExamples.LiveAppServerApprovals do
     |> inspect()
   end
 
-  defp print_permissions_response_fallback(fixture) do
-    params = %{
-      "permissions" => %{
-        "network" => %{"enabled" => false},
-        "fileSystem" => %{"write" => [fixture.permissions_target]}
-      }
-    }
-
-    response = build_permissions_response(params)
-
-    IO.puts("""
-
-    [permissions.fallback]
-      The connected build/model still did not emit `item/permissions/requestApproval`, even with
-      isolated feature flags enabled in a temporary `CODEX_HOME`. This example is printing the
-      exact SDK response shape it would send for a structured grant:
-      request: #{inspect(params["permissions"])}
-      response: #{inspect(response)}
-    """)
+  defp print_permissions_response_fallback(_fixture) do
+    IO.puts("SKIPPED: no live item/permissions/requestApproval event was received")
   end
 
   defp format_connect_reason(%{} = reason) do
@@ -396,7 +379,7 @@ defmodule CodexExamples.LiveAppServerApprovals do
       - serverRequest/resolved notifications
       - approval responses sent
       - completion status for command/file items
-      - a deterministic permissions-response fallback if the connected build/model still never
+      - an explicit skip if the connected build/model still never
         emits item/permissions/requestApproval
       - a reconnect without `initialize.capabilities.experimentalApi` when the connected build
         rejects experimental app-server fields
@@ -415,8 +398,7 @@ defmodule CodexExamples.LiveAppServerApprovals do
       The connected Codex build rejected `initialize.capabilities.experimentalApi`:
         #{format_connect_reason(init_fallback_reason)}
       Reconnected without experimental app-server fields. This run will show legacy
-      command/file approvals and the exact structured permissions fallback payload instead of
-      live guardian/request-permissions events.
+      command/file approvals and skip unsupported permissions events.
       """)
     end
   end

@@ -36,6 +36,15 @@ ignored. The same PEM bundle is applied to HTTPS requests and secure realtime we
 
 ## Realtime API
 
+The default is `gpt-realtime-2.1` on the GA WebSocket endpoint. No beta header is needed.
+Session updates use `type: "realtime"` with nested audio input and output settings.
+Use `modalities: [:text]` for text alone. The existing `[:text, :audio]` selection
+requests audio with a transcript. PCM16 uses mono audio at 24 kHz. The SDK accepts
+both GA and older audio delta names. During an agent handoff, the next agent starts
+with automatic tool choice if a forced transfer selected it.
+
+See the [OpenAI Realtime guide](https://developers.openai.com/api/docs/guides/realtime-conversations/).
+
 ### Core API surface
 
 Use `Codex.Realtime.run/2` to start a session:

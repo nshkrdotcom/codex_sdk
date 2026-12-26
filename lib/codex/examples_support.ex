@@ -218,6 +218,11 @@ defmodule Codex.ExamplesSupport do
       when (is_map(attrs) or is_list(attrs)) and is_list(opts) do
     attrs = Map.new(attrs)
 
+    attrs =
+      if ollama_mode?() or Map.has_key?(attrs, "reasoning_effort"),
+        do: attrs,
+        else: Map.put_new(attrs, :reasoning_effort, :low)
+
     with {:ok, attrs} <-
            maybe_put_local_codex_path(attrs, Keyword.get(opts, :missing_cli, :raise)),
          {:ok, %Options{} = options} <- Options.new(maybe_put_execution_surface(attrs)) do

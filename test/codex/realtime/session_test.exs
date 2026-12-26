@@ -2,6 +2,7 @@ defmodule Codex.Realtime.SessionTest do
   use ExUnit.Case, async: true
 
   alias Codex.Realtime
+  alias Codex.Realtime.Config.RunConfig
   alias Codex.Realtime.Config.SessionModelSettings
   alias Codex.Realtime.Events
   alias Codex.Realtime.Items
@@ -401,7 +402,7 @@ defmodule Codex.Realtime.SessionTest do
 
       assert Enum.any?(messages, fn msg ->
                msg["type"] == "session.update" and
-                 get_in(msg, ["session", "voice"]) == "nova"
+                 get_in(msg, ["session", "audio", "output", "voice"]) == "nova"
              end)
 
       Session.close(session)
@@ -1032,6 +1033,11 @@ defmodule Codex.Realtime.SessionTest do
       {:ok, session} =
         Session.start_link(
           agent: greeter,
+          run_config: %RunConfig{
+            model_settings: %SessionModelSettings{
+              tool_choice: {:function, "transfer_to_techsupport"}
+            }
+          },
           websocket_pid: mock_ws,
           websocket_module: MockWebSocket
         )
@@ -1070,7 +1076,8 @@ defmodule Codex.Realtime.SessionTest do
 
       assert Enum.any?(messages, fn msg ->
                msg["type"] == "session.update" and
-                 get_in(msg, ["session", "instructions"]) == "You are now technical support."
+                 get_in(msg, ["session", "instructions"]) == "You are now technical support." and
+                 get_in(msg, ["session", "tool_choice"]) == "auto"
              end)
 
       assert Enum.any?(messages, fn msg ->

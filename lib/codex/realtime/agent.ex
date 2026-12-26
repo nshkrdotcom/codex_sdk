@@ -46,7 +46,7 @@ defmodule Codex.Realtime.Agent do
           (map() -> String.t())
           | (map(), t() -> String.t())
 
-  @default_model "gpt-4o-realtime-preview"
+  @default_model "gpt-realtime-2.1"
 
   defstruct name: "Agent",
             handoff_description: nil,

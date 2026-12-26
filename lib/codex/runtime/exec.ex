@@ -12,6 +12,7 @@ defmodule Codex.Runtime.Exec do
   alias CliSubprocessCore.Payload
   alias CliSubprocessCore.ProcessExit, as: CoreProcessExit
   alias CliSubprocessCore.ProviderProfiles.Codex, as: CoreCodex
+  alias CliSubprocessCore.ProviderProfiles.Codex.ExecControls
   alias CliSubprocessCore.Session
   alias Codex.ApprovalPolicy
   alias Codex.Config.Defaults
@@ -299,7 +300,6 @@ defmodule Codex.Runtime.Exec do
         normalize_string_list(fetch_thread_opt(exec_opts.thread, :additional_directories)),
       skip_git_repo_check: fetch_thread_opt(exec_opts.thread, :skip_git_repo_check) == true,
       subcommand_args: subcommand_args,
-      continuation_token: exec_opts.continuation_token,
       cancellation_token: exec_opts.cancellation_token,
       images: attachment_paths(exec_opts.attachments),
       output_schema: exec_opts.output_schema_path,
@@ -315,17 +315,20 @@ defmodule Codex.Runtime.Exec do
     ]
 
     base
+    |> Keyword.merge(conversation_options(exec_opts))
     |> remote_session_options(exec_opts)
     |> governed_session_options(core_authority)
     |> Kernel.++(Options.execution_surface_options(exec_opts.execution_surface))
   end
 
-  # Remote exec in 0.172.0 is server-configured: even the SDK's inferred model
-  # and reasoning defaults would be rejected by the CLI. Never forward them.
+  # Only explicit turn settings may override the remote server defaults.
   defp remote_session_options(options, exec_opts) do
     if remote_exec?(exec_opts) do
       Keyword.merge(options,
         model: nil,
+        remote_model: fetch_turn_opt(exec_opts.turn_opts, :model),
+        remote_effort:
+          normalize_reasoning_value(fetch_turn_opt(exec_opts.turn_opts, :reasoning_effort)),
         model_payload: nil,
         config_values: [],
         skip_git_repo_check: false,
@@ -338,7 +341,6 @@ defmodule Codex.Runtime.Exec do
 
   defp governed_session_options(options, %CoreGovernedAuthority{} = authority) do
     options
-    |> project_governed_provider_controls()
     |> Keyword.drop([
       :working_directory,
       :env,
@@ -351,25 +353,6 @@ defmodule Codex.Runtime.Exec do
   end
 
   defp governed_session_options(options, nil), do: options
-
-  defp project_governed_provider_controls(options) do
-    subcommand_args =
-      options
-      |> Keyword.fetch!(:subcommand_args)
-      |> append_provider_control(
-        "--continuation-token",
-        Keyword.get(options, :continuation_token)
-      )
-      |> append_provider_control(
-        "--cancellation-token",
-        Keyword.get(options, :cancellation_token)
-      )
-
-    Keyword.put(options, :subcommand_args, subcommand_args)
-  end
-
-  defp append_provider_control(args, _flag, nil), do: args
-  defp append_provider_control(args, flag, value), do: args ++ [flag, value]
 
   defp maybe_put_command_spec(options, _command_spec, %CoreGovernedAuthority{}), do: options
 
@@ -503,7 +486,8 @@ defmodule Codex.Runtime.Exec do
     remote = exec_opt(exec_opts, :remote)
     token_env = exec_opt(exec_opts, :remote_auth_token_env)
 
-    with :ok <- validate_remote_endpoint(remote, token_env),
+    with :ok <- validate_conversation(exec_opts, command_args || command_args_for_run(exec_opts)),
+         :ok <- validate_remote_endpoint(remote, token_env),
          :ok <- validate_cyber_program(cyber_program(exec_opts), command_args) do
       if remote_exec?(exec_opts) do
         validate_remote_exec(exec_opts, command_args || command_args_for_run(exec_opts))
@@ -512,6 +496,44 @@ defmodule Codex.Runtime.Exec do
       end
     end
   end
+
+  defp conversation_options(e) do
+    opts =
+      for key <- [:strict_config, :read_memories, :subagents, :worktree, :service_tier],
+          value <- [exec_opt(e, key)],
+          not is_nil(value),
+          do: {key, value}
+
+    search = fetch_thread_opt(e.thread, :web_search_mode)
+    if search == :indexed, do: Keyword.put(opts, :web_search_mode, search), else: opts
+  end
+
+  defp validate_conversation(e, args) do
+    cond do
+      e.continuation_token != nil and
+          (is_nil(e.thread) or e.thread.continuation_token != e.continuation_token) ->
+        {:error, :unsupported_continuation_token}
+
+      fetch_thread_opt(e.thread, :fork_from) && not match?(["fork", _, "-"], args) ->
+        {:error, :fork_resume_conflict}
+
+      true ->
+        ExecControls.validate(conversation_options(e), conversation_mode(e, args))
+    end
+  end
+
+  defp conversation_mode(e, args) do
+    cond do
+      remote_exec?(e) -> :remote
+      e.codex_opts.governed_authority -> :restricted
+      true -> mode_for_command(args)
+    end
+  end
+
+  defp mode_for_command(["resume" | _]), do: :resume
+  defp mode_for_command(["fork" | _]), do: :fork
+  defp mode_for_command(["review" | _]), do: :review
+  defp mode_for_command(_), do: :fresh
 
   defp validate_remote_endpoint(remote, token_env) do
     with :ok <- validate_remote_address(remote),
@@ -642,7 +664,6 @@ defmodule Codex.Runtime.Exec do
       web_search_mode: fetch_thread_opt(exec_opts.thread, :web_search_mode_explicit),
       images: exec_opts.attachments,
       output_schema: exec_opts.output_schema_path,
-      continuation_token: exec_opts.continuation_token,
       personality: fetch_thread_opt(exec_opts.thread, :personality),
       approvals_reviewer: fetch_thread_opt(exec_opts.thread, :approvals_reviewer),
       service_tier: fetch_thread_opt(exec_opts.thread, :service_tier),
@@ -650,8 +671,9 @@ defmodule Codex.Runtime.Exec do
       dynamic_tools: fetch_thread_opt(exec_opts.thread, :dynamic_tools),
       base_instructions: fetch_thread_opt(exec_opts.thread, :base_instructions),
       developer_instructions: fetch_thread_opt(exec_opts.thread, :developer_instructions),
-      turn_model: fetch_turn_opt(exec_opts.turn_opts, :model),
-      turn_reasoning_effort: fetch_turn_opt(exec_opts.turn_opts, :reasoning_effort),
+      turn_model: not valid_remote_model?(fetch_turn_opt(exec_opts.turn_opts, :model)),
+      turn_reasoning_effort:
+        not valid_remote_effort?(fetch_turn_opt(exec_opts.turn_opts, :reasoning_effort)),
       turn_sandbox: fetch_turn_opt(exec_opts.turn_opts, :sandbox),
       turn_working_directory: fetch_turn_opt(exec_opts.turn_opts, :working_directory),
       derived_config: remote_derived_config(exec_opts)
@@ -662,6 +684,24 @@ defmodule Codex.Runtime.Exec do
       nil -> validate_remote_command(command_args)
     end
   end
+
+  defp valid_remote_model?(nil), do: true
+
+  defp valid_remote_model?(<<first, rest::binary>>) do
+    model_char?(first) and
+      Enum.all?(:binary.bin_to_list(rest), &(model_char?(&1) or &1 in ~c".:/-"))
+  end
+
+  defp valid_remote_model?(_), do: false
+
+  defp model_char?(char), do: char in ?A..?Z or char in ?a..?z or char in ?0..?9 or char == ?_
+
+  defp valid_remote_effort?(nil), do: true
+
+  defp valid_remote_effort?(effort) when is_binary(effort) or is_atom(effort),
+    do: to_string(effort) in ~w(none minimal low medium high xhigh max ultra persistent)
+
+  defp valid_remote_effort?(_), do: false
 
   defp remote_derived_config(exec_opts) do
     Enum.reject(derived_config_overrides(exec_opts), fn
@@ -686,7 +726,10 @@ defmodule Codex.Runtime.Exec do
   defp validate_remote_command(_args), do: {:error, :remote_exec_requires_new_or_resume_by_id}
 
   defp command_args_for_run(%ExecOptions{} = exec_opts) do
-    resume_args(exec_opts.thread)
+    case {resume_args(exec_opts.thread), fetch_thread_opt(exec_opts.thread, :fork_from)} do
+      {[], id} when is_binary(id) -> ["fork", id, "-"]
+      {args, _} -> args
+    end
   end
 
   defp config_values(%ExecOptions{} = exec_opts) do
@@ -813,7 +856,11 @@ defmodule Codex.Runtime.Exec do
         _ -> nil
       end
 
-    Overrides.derived_overrides(opts, thread_opts)
+    overrides = Overrides.derived_overrides(opts, thread_opts)
+
+    if match?(%{web_search_mode: :indexed}, thread_opts),
+      do: List.keydelete(overrides, "web_search", 0),
+      else: overrides
   end
 
   defp build_env(%ExecOptions{

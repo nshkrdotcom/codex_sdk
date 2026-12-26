@@ -971,6 +971,48 @@ defmodule Codex.AppServer.ApiTest do
     assert {:ok, %{"data" => []}} = Task.await(task, 200)
   end
 
+  test "0.180 request options survive encoding including false", %{conn: conn} do
+    for {method, call, expected} <- [
+          {"thread/items/read", fn -> AppServer.thread_items_read(conn, "t", "turn", ["i"]) end,
+           %{"turnId" => "turn", "itemIds" => ["i"]}},
+          {"account/organizationMessages/dismiss",
+           fn -> AppServer.Account.dismiss_organization_message(conn, "m", "s") end,
+           %{"messageId" => "m", "scopeId" => "s"}},
+          {"config/read", fn -> AppServer.config_read(conn, exclude_origins: true) end,
+           %{"excludeOrigins" => true}},
+          {"experimentalFeature/list",
+           fn ->
+             AppServer.experimental_feature_list(conn,
+               names: ["hooks"],
+               compact: false,
+               thread_id: "t"
+             )
+           end, %{"names" => ["hooks"], "compact" => false, "threadId" => "t"}},
+          {"thread/turns/list",
+           fn -> AppServer.thread_turns_list(conn, "t", defer_images: false) end,
+           %{"deferImages" => false}},
+          {"thread/items/list",
+           fn ->
+             AppServer.thread_items_list(conn, "t",
+               defer_images: true,
+               turn_id: "turn",
+               defer_output: %{command_execution: true, mcp_tool_call: false}
+             )
+           end,
+           %{
+             "deferImages" => true,
+             "deferOutput" => %{"commandExecution" => true, "mcpToolCall" => false}
+           }}
+        ] do
+      task = Task.async(call)
+      assert_receive {:app_server_subprocess_send, ^conn, line}
+      %{"id" => id, "method" => ^method, "params" => params} = Jason.decode!(line)
+      assert Map.take(params, Map.keys(expected)) == expected
+      AppServerSubprocess.send_stdout(Protocol.encode_response(id, %{"data" => []}))
+      assert {:ok, _} = Task.await(task)
+    end
+  end
+
   test "thread_turns_list/3 encodes pagination params", %{conn: conn} do
     task =
       Task.async(fn ->
@@ -1195,7 +1237,7 @@ defmodule Codex.AppServer.ApiTest do
     assert %{
              "mode" => "plan",
              "settings" => %{
-               "model" => "gpt-6.2-sol",
+               "model" => "gpt-6.3-astra",
                "reasoning_effort" => "medium"
              }
            } = params["collaborationMode"]
@@ -3324,5 +3366,15 @@ defmodule Codex.AppServer.ApiTest do
     assert %{"id" => id, "method" => ^method, "params" => ^params} = Jason.decode!(line)
     AppServerSubprocess.send_stdout(Protocol.encode_response(id, response))
     assert {:ok, ^response} = Task.await(task, 500)
+  end
+
+  test "rejects invalid item deferral before sending", %{conn: conn} do
+    assert {:error, _} =
+             AppServer.thread_items_list(conn, "t", defer_output: true, turn_id: "turn")
+
+    assert {:error, _} =
+             AppServer.thread_items_list(conn, "t", defer_output: %{command_execution: true})
+
+    assert {:error, _} = AppServer.thread_items_read(conn, "t", "turn", [])
   end
 end

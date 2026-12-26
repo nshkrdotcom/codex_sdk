@@ -43,8 +43,8 @@ defmodule Codex.Realtime.ConfigTest do
       json = Config.SessionModelSettings.to_json(settings)
 
       assert json["model"] == "gpt-4o-realtime-preview"
-      assert json["voice"] == "alloy"
-      assert json["modalities"] == ["text", "audio"]
+      assert json["audio"]["output"]["voice"] == "alloy"
+      assert json["output_modalities"] == ["audio"]
     end
 
     test "serializes function tool_choice with name at top-level" do
@@ -71,9 +71,9 @@ defmodule Codex.Realtime.ConfigTest do
 
       json = Config.SessionModelSettings.to_json(settings)
 
-      assert json["turn_detection"]["type"] == "server_vad"
-      assert json["turn_detection"]["threshold"] == 0.5
-      assert json["input_audio_transcription"]["model"] == "whisper-1"
+      assert json["audio"]["input"]["turn_detection"]["type"] == "server_vad"
+      assert json["audio"]["input"]["turn_detection"]["threshold"] == 0.5
+      assert json["audio"]["input"]["transcription"]["model"] == "whisper-1"
     end
 
     test "omits nil values from JSON" do
@@ -83,7 +83,7 @@ defmodule Codex.Realtime.ConfigTest do
 
       json = Config.SessionModelSettings.to_json(settings)
 
-      assert json["voice"] == "alloy"
+      assert json["audio"]["output"]["voice"] == "alloy"
       refute Map.has_key?(json, "model")
       refute Map.has_key?(json, "modalities")
       refute Map.has_key?(json, "instructions")

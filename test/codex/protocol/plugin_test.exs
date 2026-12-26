@@ -100,11 +100,18 @@ defmodule Codex.Protocol.PluginTest do
       "name" => "demo-plugin",
       "source" => %{"type" => "local", "path" => "/tmp/plugins/demo-plugin"},
       "installed" => true,
+      "installedPath" => "/tmp/plugins/demo-plugin",
       "enabled" => true,
       "installPolicy" => "AVAILABLE",
       "authPolicy" => "ON_INSTALL",
       "version" => "1.2.3"
     }
+
+    assert Map.get(Plugin.Summary.from_map(payload), :installed_path) ==
+             "/tmp/plugins/demo-plugin"
+
+    assert %{"installedPath" => "/tmp/plugins/demo-plugin"} =
+             Plugin.Summary.to_map(Plugin.Summary.from_map(payload))
 
     assert {:ok, %Plugin.Summary{version: "1.2.3"}} = Plugin.Summary.parse(payload)
     assert %{"version" => "1.2.3"} = Plugin.Summary.to_map(Plugin.Summary.from_map(payload))

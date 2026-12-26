@@ -125,7 +125,7 @@ defmodule Codex.Realtime.DiagnosticsTest do
   end
 
   describe "probe_text_turn/1" do
-    test "sends a minimal probe without response.output_modalities" do
+    test "requests only text in the GA diagnostics probe" do
       assert {:ok, %{session_id: "sess_probe_123"}} =
                Diagnostics.probe_text_turn(
                  timeout_ms: 100,
@@ -135,7 +135,7 @@ defmodule Codex.Realtime.DiagnosticsTest do
 
       assert_receive {:probe_sent, %{"type" => "response.create", "response" => response}}
 
-      refute Map.has_key?(response, "output_modalities")
+      assert response["output_modalities"] == ["text"]
       assert response["conversation"] == "none"
 
       assert get_in(response, ["input", Access.at(0), "content", Access.at(0), "text"]) ==

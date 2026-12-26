@@ -8,7 +8,7 @@ Support.init!()
 
 defmodule CodexExamples.LiveCLISession do
   @moduledoc """
-  Demonstrates a root `codex` session launched through `Codex.CLI`.
+  Demonstrates a headless `codex exec` session launched through `Codex.CLI`.
 
   This example uses prompt mode so the session exits after streaming a response:
 
@@ -41,13 +41,13 @@ defmodule CodexExamples.LiveCLISession do
     cli_opts =
       Support.command_opts(codex_opts: codex_opts)
 
-    IO.puts("Launching prompt-mode `codex` session via PTY...")
+    IO.puts("Launching headless `codex exec` session...")
     IO.puts("Prompt: #{prompt}\n")
 
     with {:ok, session} <-
-           Codex.CLI.interactive(
-             prompt,
-             Keyword.merge(cli_opts, config_overrides: %{"model_reasoning_effort" => "low"})
+           Codex.CLI.start(
+             ["exec", "--json", "--effort", "low", "--sandbox", "read-only", "--", prompt],
+             cli_opts
            ),
          :ok <- close_input(session),
          {:ok, result} <- Codex.CLI.Session.collect(session, 120_000) do
@@ -59,7 +59,7 @@ defmodule CodexExamples.LiveCLISession do
         IO.puts("\nstderr:\n#{result.stderr}")
       end
 
-      IO.puts("\nExit code: #{result.exit_code}")
+      if result.exit_code != 0, do: Mix.raise("Codex exited with #{result.exit_code}")
     else
       {:error, reason} ->
         Mix.raise("CLI session failed: #{inspect(reason)}")

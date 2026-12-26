@@ -16,7 +16,7 @@ defmodule LiveWebSearchModes do
   Use web search to determine the latest stable Elixir release.
   Include at least one source URL in the answer.
   """
-  @modes [:disabled, :cached, :live]
+  @modes [:disabled, :cached, :indexed, :live]
   @retry_prompt_suffix """
   You must use web search for this answer.
   """
@@ -120,7 +120,8 @@ defmodule LiveWebSearchModes do
   # Cached mode only permits cached search results. A turn may legitimately emit
   # no web-search events when no cached result is available or the model answers
   # without using the tool.
-  defp validate_mode_expectation(:cached, final_state), do: {:ok, final_state}
+  defp validate_mode_expectation(mode, final_state) when mode in [:indexed, :cached],
+    do: {:ok, final_state}
 
   defp validate_live_mode_expectation(%{web_search?: true} = final_state),
     do: {:ok, final_state}
@@ -137,6 +138,8 @@ defmodule LiveWebSearchModes do
 
     IO.puts("Final response (illustrative only): #{final_state.final_response || "<none>"}")
   end
+
+  defp report_no_web_search_events(:indexed), do: IO.puts("No indexed searches observed.")
 
   defp report_no_web_search_events(:cached) do
     IO.puts(
@@ -191,7 +194,7 @@ defmodule LiveWebSearchModes do
 
   defp format_query(_query), do: "<pending>"
 
-  defp parse_args([mode | rest]) when mode in ["disabled", "cached", "live"] do
+  defp parse_args([mode | rest]) when mode in ["disabled", "cached", "indexed", "live"] do
     {[web_search_mode!(mode)], parse_prompt(rest)}
   end
 
@@ -199,6 +202,7 @@ defmodule LiveWebSearchModes do
 
   defp web_search_mode!("disabled"), do: :disabled
   defp web_search_mode!("cached"), do: :cached
+  defp web_search_mode!("indexed"), do: :indexed
   defp web_search_mode!("live"), do: :live
 
   defp parse_prompt([prompt | _]), do: prompt

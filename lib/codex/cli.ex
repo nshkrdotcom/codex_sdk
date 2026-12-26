@@ -513,7 +513,12 @@ defmodule Codex.CLI do
   def sandbox(command, opts \\ []) when is_list(opts) do
     command = normalize_command(command)
 
-    with {:ok, global_args} <- global_args(opts) do
+    with {:ok, args} <- global_args(Keyword.delete(opts, :full_auto)) do
+      global_args =
+        if opts[:full_auto] == true,
+          do: ["--config", ~s(sandbox_mode="workspace-write")] ++ args,
+          else: args
+
       run(["sandbox"] ++ global_args ++ ["--"] ++ command, opts)
     end
   end
@@ -658,6 +663,7 @@ defmodule Codex.CLI do
         "--disable",
         "--enable",
         "--full-auto",
+        "--approve-for-me",
         "--image",
         "--oss",
         "--profile",
@@ -701,7 +707,7 @@ defmodule Codex.CLI do
          ) ++
          repeat_flag("--disable", Keyword.get(opts, :disable, [])) ++
          repeat_flag("--enable", Keyword.get(opts, :enable, [])) ++
-         optional_boolean("--full-auto", Keyword.get(opts, :full_auto)) ++
+         optional_boolean("--approve-for-me", Keyword.get(opts, :full_auto)) ++
          repeat_flag("--image", Keyword.get(opts, :image, Keyword.get(opts, :images, []))) ++
          optional_flag("--model", Keyword.get(opts, :model)) ++
          optional_boolean("--no-alt-screen", Keyword.get(opts, :no_alt_screen)) ++

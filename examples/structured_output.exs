@@ -25,10 +25,7 @@ defmodule Examples.StructuredOutput do
 
   def run_schema_example do
     if ExamplesSupport.ollama_mode?() do
-      IO.puts("Ollama mode detected. Strict output_schema is not reliable in local OSS mode.")
-
-      IO.puts("Running a host-side structured fallback example instead.")
-      print_schema_data(fallback_schema_data())
+      IO.puts("SKIPPED: this example requires native schema enforcement")
     else
       {:ok, thread} = Codex.start_thread(Support.codex_options!(), Support.thread_opts!())
 
@@ -50,15 +47,7 @@ defmodule Examples.StructuredOutput do
 
   def run_struct_example do
     if ExamplesSupport.ollama_mode?() do
-      IO.puts("Ollama mode detected. Strict output_schema is not reliable in local OSS mode.")
-
-      IO.puts("Running a host-side struct-decoding fallback example instead.")
-
-      with {:ok, summary} <-
-             Examples.StructuredOutput.CodeAnalysis.from_map(fallback_schema_data()) do
-        IO.puts("Score (0-100): #{summary.overall_score}")
-        IO.inspect(summary, label: "parsed struct")
-      end
+      IO.puts("SKIPPED: this example requires native schema enforcement")
     else
       {:ok, thread} = Codex.start_thread(Support.codex_options!(), Support.thread_opts!())
 
@@ -123,30 +112,6 @@ defmodule Examples.StructuredOutput do
         IO.puts("  [#{String.upcase(issue["severity"])}] #{issue["description"]}")
       end)
     end
-  end
-
-  defp fallback_schema_data do
-    %{
-      "overall_score" => 88,
-      "issues" => [
-        %{
-          "severity" => "medium",
-          "description" => "Pattern matching clauses can drift into duplication over time.",
-          "file" => "lib/example.ex",
-          "line" => 42
-        },
-        %{
-          "severity" => "low",
-          "description" => "Tests may miss behavior around error normalization.",
-          "file" => "test/example_test.exs",
-          "line" => 17
-        }
-      ],
-      "suggestions" => [
-        "Consolidate repeated clauses into shared helpers.",
-        "Add targeted regression coverage for edge-case failures."
-      ]
-    }
   end
 
   defp schema do

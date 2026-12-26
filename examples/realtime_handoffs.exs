@@ -55,7 +55,7 @@ defmodule RealtimeHandoffsExample do
               "I have a technical problem with my software. Use transfer_to_techsupport."
             )
 
-            handle_events(30_000, %{
+            handle_events(6_000, %{
               handoff_seen?: false,
               tool_calls: 0,
               skip_reason: nil
@@ -186,8 +186,7 @@ defmodule RealtimeHandoffsExample do
               %{state | skip_reason: reason}
 
             _ ->
-              IO.puts("\n[Error] #{inspect(error)}")
-              handle_events(timeout, state)
+              Mix.raise("Realtime handoff failed: #{inspect(error)}")
           end
 
         {:session_event, event} ->

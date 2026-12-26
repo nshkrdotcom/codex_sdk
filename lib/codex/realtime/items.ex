@@ -138,12 +138,24 @@ defmodule Codex.Realtime.Items do
           }
   end
 
+  defmodule FunctionOutput do
+    @moduledoc "A persisted tool result associated with a call ID."
+    defstruct [:item_id, :call_id, :output, type: :function_call_output]
+
+    @type t :: %__MODULE__{
+            item_id: String.t(),
+            call_id: String.t(),
+            output: String.t(),
+            type: :function_call_output
+          }
+  end
+
   # Type Aliases
 
   @type input_content :: InputText.t() | InputAudio.t() | InputImage.t()
   @type assistant_content :: AssistantText.t() | AssistantAudio.t()
   @type message_item :: SystemMessageItem.t() | UserMessageItem.t() | AssistantMessageItem.t()
-  @type item :: message_item() | RealtimeToolCallItem.t()
+  @type item :: message_item() | RealtimeToolCallItem.t() | FunctionOutput.t()
 
   # Constructor Functions
 
@@ -292,6 +304,15 @@ defmodule Codex.Realtime.Items do
     |> maybe_put("status", status_to_string(item.status))
   end
 
+  def to_json(%FunctionOutput{} = item) do
+    %{
+      "type" => "function_call_output",
+      "id" => item.item_id,
+      "call_id" => item.call_id,
+      "output" => item.output
+    }
+  end
+
   def to_json(%RealtimeToolCallItem{} = item) do
     %{
       "item_id" => item.item_id,
@@ -312,7 +333,7 @@ defmodule Codex.Realtime.Items do
   def from_json(%{"type" => "message", "role" => "system"} = json) do
     {:ok,
      %SystemMessageItem{
-       item_id: json["item_id"],
+       item_id: json["item_id"] || json["id"],
        previous_item_id: json["previous_item_id"],
        type: :message,
        role: :system,
@@ -323,7 +344,7 @@ defmodule Codex.Realtime.Items do
   def from_json(%{"type" => "message", "role" => "user"} = json) do
     {:ok,
      %UserMessageItem{
-       item_id: json["item_id"],
+       item_id: json["item_id"] || json["id"],
        previous_item_id: json["previous_item_id"],
        type: :message,
        role: :user,
@@ -334,7 +355,7 @@ defmodule Codex.Realtime.Items do
   def from_json(%{"type" => "message", "role" => "assistant"} = json) do
     {:ok,
      %AssistantMessageItem{
-       item_id: json["item_id"],
+       item_id: json["item_id"] || json["id"],
        previous_item_id: json["previous_item_id"],
        type: :message,
        role: :assistant,
@@ -343,10 +364,19 @@ defmodule Codex.Realtime.Items do
      }}
   end
 
+  def from_json(%{"type" => "function_call_output"} = json) do
+    {:ok,
+     %FunctionOutput{
+       item_id: json["id"] || json["item_id"],
+       call_id: json["call_id"],
+       output: json["output"]
+     }}
+  end
+
   def from_json(%{"type" => "function_call"} = json) do
     {:ok,
      %RealtimeToolCallItem{
-       item_id: json["item_id"],
+       item_id: json["item_id"] || json["id"],
        previous_item_id: json["previous_item_id"],
        call_id: json["call_id"],
        type: :function_call,
@@ -373,8 +403,11 @@ defmodule Codex.Realtime.Items do
 
   defp parse_content(content_list, :assistant) do
     Enum.map(content_list, fn
-      %{"type" => "text"} = c -> assistant_text(c["text"])
-      %{"type" => "audio"} = c -> assistant_audio(c["audio"], c["transcript"])
+      %{"type" => type} = c when type in ["text", "output_text"] ->
+        assistant_text(c["text"])
+
+      %{"type" => type} = c when type in ["audio", "output_audio"] ->
+        assistant_audio(c["audio"], c["transcript"])
     end)
   end
 

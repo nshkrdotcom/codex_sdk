@@ -149,7 +149,7 @@ defmodule Codex.Realtime do
 
     * `:name` - Agent name (default: "Agent")
     * `:instructions` - System instructions (string or function)
-    * `:model` - Model name (default: "gpt-4o-realtime-preview")
+    * `:model` - Model name (default: "gpt-realtime-2.1")
     * `:tools` - List of tools available to the agent
     * `:handoffs` - List of agents or handoffs for transfers
     * `:output_guardrails` - Output guardrails to apply

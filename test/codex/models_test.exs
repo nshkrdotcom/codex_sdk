@@ -79,8 +79,8 @@ defmodule Codex.ModelsTest do
 
       assert Enum.map(models, & &1.id) == [
                "gpt-6.3-astra",
-               "gpt-6.2-sol",
                "gpt-6.2-astra",
+               "gpt-6.2-sol",
                "gpt-6.1-terra",
                "gpt-6.1-sol",
                "gpt-6-astra",
@@ -127,7 +127,7 @@ defmodule Codex.ModelsTest do
       assert Models.default_reasoning_effort("gpt-6-sol") == :medium
       assert Models.default_reasoning_effort("gpt-6-luna") == :medium
       assert Models.default_reasoning_effort("gpt-6.1-terra") == :low
-      assert Models.default_reasoning_effort(default_model()) == :medium
+      assert Models.default_reasoning_effort(default_model()) == :low
       assert Models.default_reasoning_effort("gpt-5.6-sol") == :medium
       assert Models.default_reasoning_effort("gpt-5.6-terra") == :medium
       assert Models.default_reasoning_effort("gpt-5.6-luna") == :medium
@@ -137,7 +137,7 @@ defmodule Codex.ModelsTest do
 
   test "default model remains consistent across credential sources" do
     with_temp_codex_home(fn home ->
-      assert Models.default_model() == "gpt-6.2-sol"
+      assert Models.default_model() == "gpt-6.3-astra"
       assert Models.default_model() == default_model()
 
       Env.put("CODEX_API_KEY", "sk-test")

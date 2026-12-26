@@ -6,6 +6,13 @@ defmodule Codex.CLISessionTest do
   alias Codex.{CLI, Options}
   alias Codex.CLI.Session
 
+  test "non-interactive raw sessions send EOF without waiting for a writer" do
+    path = interactive_probe_script(tmp_path("eof"), exit_immediately?: false)
+    {:ok, opts} = Options.new(%{codex_path_override: path})
+    {:ok, session} = CLI.start(["exec"], codex_opts: opts)
+    assert {:ok, %{success: true}} = Session.collect(session, 1500)
+  end
+
   test "interactive session supports PTY stdin/stdout round trips" do
     args_path = tmp_path("argv_interactive")
     script_path = interactive_probe_script(args_path, exit_immediately?: false)

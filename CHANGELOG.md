@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Use `Runtime.Exec.start_attempt/2` to receive a dedicated session and a cleanup handle.
+- Fork a Codex Exec thread by ID, resume its new history and select local memory, subagent, worktree, service tier, strict config and indexed search options.
+- Filter app-server feature pages, omit config origins, defer image and output payloads, select a login method and dismiss organization messages.
+- Pass explicit remote turn models and effort, retrieve deferred items by ID and decode Exec history markers and collaboration calls.
+- Preserve environment-aware file change paths, MCP progress and plugin installation paths.
+
+### Changed
+
+- Use the Codex 0.180.0 picker default of GPT-6.3 Astra at low effort. Translate legacy automatic review to `--approve-for-me`. Live examples use actual CLI and tool results.
+
+### Fixed
+
+- Close unused raw session input so headless prompts finish, resolve bare shell executables on PATH and keep cancellation tokens local on governed runs.
+- Use the GA Realtime WebSocket protocol and `gpt-realtime-2.1`. Handle audio, history, tool output and agent transfers. Keep authentication headers out of disconnect and termination logs.
 
 ## [0.23.1] - 2026-12-25
 

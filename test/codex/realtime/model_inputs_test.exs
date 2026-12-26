@@ -201,7 +201,11 @@ defmodule Codex.Realtime.ModelInputsTest do
 
       assert json == %{
                "type" => "session.update",
-               "session" => %{"voice" => "alloy", "modalities" => ["text", "audio"]}
+               "session" => %{
+                 "type" => "realtime",
+                 "audio" => %{"output" => %{"voice" => "alloy"}},
+                 "output_modalities" => ["audio"]
+               }
              }
     end
   end

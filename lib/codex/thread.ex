@@ -648,6 +648,7 @@ defmodule Codex.Thread do
     updated =
       thread
       |> maybe_put(:thread_id, started.thread_id)
+      |> update_in([Access.key(:thread_opts), Access.key(:fork_from)], fn _ -> nil end)
       |> Map.put(:metadata, started.metadata || %{})
       |> Map.put(:labels, labels)
 

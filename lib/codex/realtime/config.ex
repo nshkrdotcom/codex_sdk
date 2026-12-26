@@ -188,21 +188,30 @@ defmodule Codex.Realtime.Config do
     @doc "Convert to JSON-compatible map for OpenAI API."
     @spec to_json(t()) :: map()
     def to_json(%__MODULE__{} = settings) do
-      %{}
+      audio =
+        %{}
+        |> put_audio("input", input_settings(settings))
+        |> put_audio("output", output_settings(settings))
+
+      %{"type" => "realtime"}
       |> maybe_put("model", settings.model_name)
       |> maybe_put("instructions", settings.instructions)
-      |> maybe_put("modalities", modalities_to_json(settings.modalities))
-      |> maybe_put("voice", settings.voice)
-      |> maybe_put("speed", settings.speed)
-      |> maybe_put("input_audio_format", format_to_string(settings.input_audio_format))
-      |> maybe_put("output_audio_format", format_to_string(settings.output_audio_format))
+      |> maybe_put("output_modalities", modalities_to_json(settings.modalities))
+      |> put_audio("audio", audio)
+      |> maybe_put("tool_choice", tool_choice_to_json(settings.tool_choice))
+      |> maybe_put("tools", tools_to_json(settings.tools))
+    end
+
+    defp input_settings(settings) do
+      %{}
+      |> maybe_put("format", audio_format(settings.input_audio_format))
       |> maybe_put_nested(
-        "input_audio_transcription",
+        "transcription",
         settings.input_audio_transcription,
         &TranscriptionConfig.to_json/1
       )
       |> maybe_put_nested(
-        "input_audio_noise_reduction",
+        "noise_reduction",
         settings.input_audio_noise_reduction,
         &NoiseReductionConfig.to_json/1
       )
@@ -211,16 +220,30 @@ defmodule Codex.Realtime.Config do
         settings.turn_detection,
         &TurnDetectionConfig.to_json/1
       )
-      |> maybe_put("tool_choice", tool_choice_to_json(settings.tool_choice))
-      |> maybe_put("tools", tools_to_json(settings.tools))
     end
 
-    defp modalities_to_json(nil), do: nil
-    defp modalities_to_json(mods), do: Enum.map(mods, &Atom.to_string/1)
+    defp output_settings(settings) do
+      %{}
+      |> maybe_put("format", audio_format(settings.output_audio_format))
+      |> maybe_put("voice", settings.voice)
+      |> maybe_put("speed", settings.speed)
+    end
 
-    defp format_to_string(nil), do: nil
-    defp format_to_string(f) when is_atom(f), do: Atom.to_string(f)
-    defp format_to_string(f) when is_binary(f), do: f
+    defp put_audio(map, _key, value) when map_size(value) == 0, do: map
+    defp put_audio(map, key, value), do: Map.put(map, key, value)
+
+    # Audio responses include a transcript. GA accepts only one output modality.
+    defp modalities_to_json(nil), do: nil
+    defp modalities_to_json(mods), do: if(:audio in mods, do: ["audio"], else: ["text"])
+
+    defp audio_format(nil), do: nil
+
+    defp audio_format(f) when f in [:pcm16, "pcm16", "audio/pcm"],
+      do: %{"type" => "audio/pcm", "rate" => 24_000}
+
+    defp audio_format(f) when f in [:g711_ulaw, "g711_ulaw"], do: %{"type" => "audio/pcmu"}
+    defp audio_format(f) when f in [:g711_alaw, "g711_alaw"], do: %{"type" => "audio/pcma"}
+    defp audio_format(f) when is_binary(f), do: %{"type" => f}
 
     defp tool_choice_to_json(nil), do: nil
     defp tool_choice_to_json(:auto), do: "auto"

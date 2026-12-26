@@ -1,5 +1,24 @@
 # API Guide
 
+## Local Codex Exec controls
+
+Use `read_memories: false` or `subagents: false` to opt out explicitly on a fresh
+turn. Omitting either preserves the CLI setting. `strict_config: true` rejects
+unknown config fields. Choose `web_search_mode` from `:disabled`, `:cached`,
+`:indexed` and `:live`. An enabled mode permits search without requiring the
+model to issue a search. `approvals_reviewer` selects the user or automatic review.
+`worktree: true` creates a separate worktree. `service_tier` accepts a tier
+string such as `"flex"` where supported by the account.
+
+These toggles are scoped to local Exec. On resume, omit memory, subagent,
+service tier and worktree controls. The CLI restores the saved thread settings.
+
+Pass these as thread options to `Codex.start_thread/2`. For a separate branch of
+history, set `fork_from` to an existing thread ID and call `Codex.Thread.run/2`.
+The returned thread resumes the new branch. A fork may request a worktree and
+service tier. Use `Codex.AppServer.thread_fork` for the app-server transport.
+
+
 Complete API documentation for all modules in the Elixir Codex SDK.
 
 ## Module Overview
@@ -490,7 +509,7 @@ Manages individual conversation threads and turn execution. Threads maintain sta
 #### `run/3`
 
 Runs through the SDK agent runner and returns the result in blocking mode.
-Codex CLI 0.172.0 rejects legacy continuation-token flags. Use the returned
+Codex CLI 0.180.0 rejects legacy continuation-token flags. Use the returned
 thread for a subsequent prompt.
 
 **Signature**:
@@ -625,7 +644,7 @@ commands =
 
 #### `run_auto/3`
 
-Runs the SDK’s continuation loop for backends that emit and accept continuation tokens. Codex CLI 0.172.0 does not accept the continuation-token flag.
+Runs the SDK’s continuation loop for backends that emit and accept continuation tokens. Codex CLI 0.180.0 does not accept the continuation-token flag.
 
 **Signature**:
 ```elixir
@@ -1624,7 +1643,7 @@ Thread-specific configuration.
   skip_git_repo_check: boolean(),
   network_access_enabled: boolean() | nil,
   web_search_enabled: boolean(),
-  web_search_mode: :disabled | :cached | :live,
+  web_search_mode: :disabled | :cached | :indexed | :live,
   personality: :friendly | :pragmatic | :none | nil,
   collaboration_mode: Codex.Protocol.CollaborationMode.t() | nil,
   compact_prompt: String.t() | nil,
@@ -1706,7 +1725,7 @@ Thread-specific configuration.
 - `skip_git_repo_check`: Allow running outside a Git repo
 - `network_access_enabled`: Workspace-write network access override for exec (`--config sandbox_workspace_write.network_access=...`)
 - `web_search_enabled`: Legacy web search toggle (deprecated; use `web_search_mode`); explicit `false` emits `web_search="disabled"`
-- `web_search_mode`: Web search mode override (`:disabled`, `:cached`, `:live`); untouched defaults now mirror the Codex CLI (`:cached` for normal local runs, `:live` for full-access sandbox modes)
+- `web_search_mode`: Web search mode override (`:disabled`, `:cached`, `:indexed`, `:live`); untouched defaults now mirror the Codex CLI (`:cached` for normal local runs, `:live` for full-access sandbox modes)
 - `personality`: Thread-level personality override (`:friendly`, `:pragmatic`, `:none`), serialized consistently across exec and app-server transports
 - `collaboration_mode`: Collaboration mode preset for app-server turns (`:plan`, `:pair_programming`, `:execute`, or `:custom`)
   `Codex.Protocol.CollaborationMode` is now schema-backed and preserves unknown
@@ -1723,7 +1742,7 @@ Thread-specific configuration.
 - `file_search`: Default file search config (`vector_store_ids`, `filters`, `ranking_options`, `include_search_results`) merged with per-run overrides
 - `profile`: Config profile name (`--profile`)
 - `oss` / `local_provider`: OSS provider flags (`--oss`, `--local-provider`)
-- `dangerously_bypass_approvals_and_sandbox`: Bypass approval prompts and sandbox restrictions. The legacy `full_auto` option is rejected by Codex CLI 0.172.0.
+- `dangerously_bypass_approvals_and_sandbox`: Bypass approval prompts and sandbox restrictions. In local Exec, `full_auto: true` selects `--approve-for-me`, automatic review with workspace-write sandboxing.
 - `output_last_message`: File path for `--output-last-message`
 - `color`: Output color mode (`--color`)
 - `config_overrides`: Generic `-c key=value` overrides (strings, `{key, value}` pairs, or nested maps that are auto-flattened to dotted paths)

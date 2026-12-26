@@ -134,7 +134,8 @@ defmodule Codex.CLITest do
        end,
        [
          "sandbox",
-         "--full-auto",
+         "--config",
+         ~s(sandbox_mode="workspace-write"),
          "--config",
          "sandbox_workspace_write.network_access=true",
          "--",

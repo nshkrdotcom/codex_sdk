@@ -1,5 +1,16 @@
 # Examples
 
+## Codex CLI 0.180.0
+
+Run `mix run examples/live_exec_0180.exs` from the SDK checkout after `codex login`.
+The example reads configuration without printing it, requests compact feature states
+and starts a low-effort turn with memory reads and subagents disabled. It forks by
+the returned ID and verifies the next turn resumes the fork. It creates real local
+history and consumes three model turns. Use `mix run examples/live_web_search_modes.exs indexed`
+to try indexed search separately. Place example-specific flags after a literal `--`
+in the script arguments, for example `mix run examples/live_tooling_guardrails_approvals.exs -- --deny`.
+
+
 Run GPT-6.3 Astra with its default low effort using
 `CODEX_MODEL=gpt-6.3-astra mix run examples/live_cli_demo.exs "Reply with exactly OK"`.
 For long-running tasks, pass `reasoning_effort: :persistent` to `Codex.Options.new/1` with this model.
@@ -130,9 +141,7 @@ In `--ollama` mode, the runner:
   that current upstream Codex expects for exec/app-server local-model startup
 - keeps app-server examples enabled by configuring `codex app-server` with supported
   `--config` overrides instead of unsupported OSS argv flags
-- uses deterministic local fallbacks where upstream features are not reliable on the
-  local OSS path (for example strict structured-output assertions or live web-search
-  event enforcement)
+- skips strict schema enforcement and reports search events without requiring live search in OSS mode
 - skips the direct OpenAI realtime/voice examples, because those examples are not
   Ollama-backed and use a separate direct API subsystem
 
@@ -177,7 +186,7 @@ mix run examples/live_cli_session.exs -- --ssh-host example.internal --cwd /srv/
 
 - `examples/live_cli_demo.exs` — minimal Q&A against the live CLI
 - `examples/live_cli_passthrough.exs` — direct wrappers for `completion`, `features`, `login status`, and arbitrary raw `codex` argv
-- `examples/live_cli_session.exs` — PTY-backed root `codex` prompt mode via `Codex.CLI.interactive/2`; in SSH mode, pass `--cwd <remote trusted dir>`
+- `examples/live_cli_session.exs` — headless JSONL via `Codex.CLI.start/2` with read-only sandboxing; in SSH mode, pass `--cwd <remote trusted dir>`
 - `examples/live_oauth_login.exs` — native OAuth status/login/refresh demo using an isolated temporary `CODEX_HOME` by default; prints the browser URL before waiting, supports `--browser`, `--device`, and `--no-browser`, and can optionally show memory-mode app-server auth via `--app-server-memory`
 - `examples/live_app_server_basic.exs` — minimal turn + skills/models/thread list over `codex app-server`; in SSH mode, pass `--cwd <remote trusted dir>`
 - `examples/live_app_server_filesystem.exs` — end-to-end `fs/*` app-server demo (write/read/list/metadata/copy/remove); self-skips when the connected CLI build does not advertise those legacy parity methods
@@ -189,13 +198,13 @@ mix run examples/live_cli_session.exs -- --ssh-host example.internal --cwd /srv/
   time-to-first-token, and failure payload fields. Missing fields are labeled
   as unavailable for the connected CLI/lane instead of crashing.
 - `examples/live_app_server_dynamic_tools.exs` — streamed app-server turn that advertises an `echo_json` dynamic host tool, responds to `DynamicToolCallRequested` with `Codex.AppServer.respond/3`, and fails if no live dynamic tool call is observed; in SSH mode, pass `--cwd <remote trusted dir>`
-- `examples/live_app_server_approvals.exs` — demonstrates command/file approvals, opts into app-server `experimentalApi`, provisions a disposable temp workspace plus temporary `CODEX_HOME`, enables the under-development approval feature flags only inside that isolated home, and prints a structured-grant fallback plus guardian/request-resolution events when live permissions requests still do not appear. This example is local-only and does not support `--ssh-host`.
+- `examples/live_app_server_approvals.exs` — demonstrates command/file approvals, opts into app-server `experimentalApi`, provisions a disposable temp workspace plus temporary `CODEX_HOME`, enables the under-development approval feature flags only inside that isolated home, and reports a skip when the CLI emits no permissions request. This example is local-only and does not support `--ssh-host`.
 - `examples/live_app_server_mcp.exs` — lists MCP servers with `detail: :tools_and_auth_only`, prints original vs sanitized qualified tool names, and points at the thread-scoped `resource_read/4` and `tool_call/5` helpers for trusted MCP surfaces
 - `examples/live_collaboration_modes.exs` — opts into app-server `experimentalApi`, lists collaboration mode presets, and runs a turn with the server-advertised preset settings plus built-in preset instructions (or skips when the connected CLI build rejects that capability or omits `collaborationMode/list`). In SSH mode, pass `--cwd <remote trusted dir>`.
 - `examples/live_subagent_host_controls.exs` — one parent -> one child subagent workflow that explicitly enables the current runtime's `features.multi_agent` flag, sets thread/depth limits, exercises the full `Codex.Subagents` helper surface, and then reuses/resumes the child to drive `spawn_agent`, `send_input`, `resume_agent`, `wait`, and `close_agent` through live parent turns. In SSH mode, pass `--cwd <remote trusted dir>`.
 - `examples/live_personality.exs` — compares friendly, pragmatic, and none personality overrides; in SSH mode, pass `--cwd <remote trusted dir>`
 - `examples/live_thread_management.exs` — thread read/inject/fork/rollback/memory-mode/loaded list workflows; in SSH mode, pass `--cwd <remote trusted dir>`
-- `examples/live_web_search_modes.exs` — demonstrates `web_search_mode` toggles, validates disabled/live behavior, and reports cached-mode search events when available
+- `examples/live_web_search_modes.exs` — demonstrates `web_search_mode` toggles, validates disabled/live behavior, and reports cached and indexed search events when available
 - `examples/live_rate_limits.exs` — prints rate limit snapshots from token usage/account updates
 - `examples/live_session_walkthrough.exs` — multi-turn session with follow-ups and labels
 - `examples/live_exec_controls.exs` — demonstrates cancellation/controls on streaming turns; put script-specific flags after `--`, for example `mix run examples/live_exec_controls.exs -- --no-cancel "Reply with exactly OK"`. Shared placement flags such as `--cwd` go before that separator.
@@ -204,8 +213,8 @@ mix run examples/live_cli_session.exs -- --ssh-host example.internal --cwd /srv/
 - `examples/live_usage_and_compaction.exs` — shows live usage accumulation
 - `examples/live_multi_turn_runner.exs` — multi-turn runner with tool_use_behavior, max_turns, and usage summary
 - `examples/live_tooling_guardrails_approvals.exs` — guardrail events, handoffs, and approval hook demos
-- `examples/live_structured_hosted_tools.exs` — structured function tool outputs plus hosted shell/apply_patch/computer/file_search/image
-- `examples/live_mcp_and_sessions.exs` — hosted MCP stub with retries/filters, sanitized qualified names, and a resumable session flow
+- `examples/live_structured_hosted_tools.exs` — returns the local VERSION as text and file data and asks Codex to extract the version
+- `examples/live_mcp_and_sessions.exs` — reads the first real MCP inventory page and checks thread identity on resume
 - `examples/live_model_streaming_tracing.exs` — model/model_settings override with streaming, cancel modes, and tracing metadata
 - `examples/live_attachments_and_search.exs` — stages attachments, returns structured file outputs, and runs hosted file_search. This example is local-only and does not support `--ssh-host`.
 - `examples/live_config_overrides.exs` — nested config override auto-flattening plus layered `openai_base_url` / `model_providers` parity
@@ -295,9 +304,9 @@ For the emergency hardening lane, the most relevant examples are:
 Those examples exercise the same persisted-thread surfaces that now back the standardized
 `list_provider_sessions/1` runtime projection used by upper orchestration layers.
 
-### Stable 0.172.0 parity checks
+### CLI compatibility checks
 
-Use an already-installed `codex` 0.172.0.
+The 0172 examples retain their original filenames. They also run on Codex 0.180.0.
 Both scripts are included in the local-only `run_all.sh` group. They never
 install or manage the CLI. Run mutation cases only against disposable state.
 

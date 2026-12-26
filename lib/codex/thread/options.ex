@@ -23,6 +23,11 @@ defmodule Codex.Thread.Options do
             transport: :exec,
             ephemeral: nil,
             ignore_user_config: false,
+            strict_config: nil,
+            read_memories: nil,
+            subagents: nil,
+            worktree: nil,
+            fork_from: nil,
             ignore_rules: false,
             approval_policy: nil,
             approval_hook: nil,
@@ -168,6 +173,11 @@ defmodule Codex.Thread.Options do
   @invalid_field_tags %{
     ephemeral: :invalid_ephemeral,
     ignore_user_config: :invalid_ignore_user_config,
+    strict_config: :invalid_strict_config,
+    read_memories: :invalid_read_memories,
+    subagents: :invalid_subagents,
+    worktree: :invalid_worktree,
+    fork_from: :invalid_fork_from,
     ignore_rules: :invalid_ignore_rules,
     auto_run: :invalid_auto_run,
     working_directory: :invalid_working_directory,
@@ -228,6 +238,11 @@ defmodule Codex.Thread.Options do
           transport: transport(),
           ephemeral: boolean() | nil,
           ignore_user_config: boolean(),
+          strict_config: boolean() | nil,
+          read_memories: boolean() | nil,
+          subagents: boolean() | nil,
+          worktree: boolean() | nil,
+          fork_from: String.t() | nil,
           ignore_rules: boolean(),
           approval_policy: module() | nil,
           approval_hook: module() | nil,
@@ -315,6 +330,11 @@ defmodule Codex.Thread.Options do
     ignore_user_config =
       Map.get(attrs, :ignore_user_config, Map.get(attrs, "ignore_user_config", false))
 
+    strict_config = Map.get(attrs, :strict_config, Map.get(attrs, "strict_config"))
+    read_memories = Map.get(attrs, :read_memories, Map.get(attrs, "read_memories"))
+    subagents = Map.get(attrs, :subagents, Map.get(attrs, "subagents"))
+    worktree = Map.get(attrs, :worktree, Map.get(attrs, "worktree"))
+    fork_from = Map.get(attrs, :fork_from, Map.get(attrs, "fork_from"))
     ignore_rules = Map.get(attrs, :ignore_rules, Map.get(attrs, "ignore_rules", false))
     approval_policy = Map.get(attrs, :approval_policy, Map.get(attrs, "approval_policy"))
     approval_hook = Map.get(attrs, :approval_hook, Map.get(attrs, "approval_hook"))
@@ -675,10 +695,23 @@ defmodule Codex.Thread.Options do
          :ok <- validate_boolean(auto_run, :auto_run),
          {:ok, ephemeral} <- validate_optional_boolean(ephemeral, :ephemeral),
          :ok <- validate_boolean(ignore_user_config, :ignore_user_config),
+         {:ok, strict_config} <- validate_optional_boolean(strict_config, :strict_config),
+         {:ok, read_memories} <- validate_optional_boolean(read_memories, :read_memories),
+         {:ok, subagents} <- validate_optional_boolean(subagents, :subagents),
+         {:ok, worktree} <- validate_optional_boolean(worktree, :worktree),
+         {:ok, fork_from} <- validate_fork(fork_from, :fork_from),
          :ok <- validate_boolean(ignore_rules, :ignore_rules),
          :ok <- validate_optional_string(working_directory, :working_directory),
          :ok <- validate_optional_string(remote, :remote),
          :ok <- validate_optional_string(remote_auth_token_env, :remote_auth_token_env),
+         :ok <-
+           validate_exec_only(transport, [
+             read_memories,
+             strict_config,
+             subagents,
+             worktree,
+             fork_from
+           ]),
          :ok <- validate_remote_transport(transport, remote, remote_auth_token_env),
          {:ok, additional_directories} <-
            normalize_string_list(additional_directories, :additional_directories),
@@ -791,6 +824,11 @@ defmodule Codex.Thread.Options do
          transport: transport,
          ephemeral: ephemeral,
          ignore_user_config: ignore_user_config,
+         strict_config: strict_config,
+         read_memories: read_memories,
+         subagents: subagents,
+         worktree: worktree,
+         fork_from: fork_from,
          ignore_rules: ignore_rules,
          approval_policy: approval_policy,
          approval_hook: approval_hook,
@@ -911,6 +949,17 @@ defmodule Codex.Thread.Options do
   defp validate_optional_string(value, _field) when is_binary(value), do: :ok
   defp validate_optional_string(value, field), do: invalid_field_error(field, value)
 
+  defp validate_fork(nil, _), do: {:ok, nil}
+
+  defp validate_fork(v, key) when is_binary(v) do
+    if byte_size(v) in 1..512 and not String.starts_with?(v, "-") and String.trim(v) == v and
+         not String.contains?(v, [<<0>>, "\n", "\r"]),
+       do: {:ok, v},
+       else: invalid_field_error(key, v)
+  end
+
+  defp validate_fork(v, key), do: invalid_field_error(key, v)
+
   defp validate_optional_boolean(nil, _field), do: {:ok, nil}
   defp validate_optional_boolean(value, _field) when is_boolean(value), do: {:ok, value}
   defp validate_optional_boolean(value, field), do: invalid_field_error(field, value)
@@ -967,6 +1016,14 @@ defmodule Codex.Thread.Options do
   end
 
   defp normalize_optional_string_list(value, field), do: {:error, {:invalid_list, field, value}}
+
+  defp validate_exec_only(:exec, _), do: :ok
+
+  defp validate_exec_only(_, values) do
+    if Enum.all?(values, &is_nil/1),
+      do: :ok,
+      else: {:error, :exec_controls_require_exec_transport}
+  end
 
   defp validate_remote_transport(:exec, _remote, _token_env), do: :ok
   defp validate_remote_transport({:app_server, _pid}, nil, nil), do: :ok
@@ -1113,6 +1170,7 @@ defmodule Codex.Thread.Options do
     case String.downcase(String.trim(value)) do
       "" -> {:ok, nil}
       "disabled" -> {:ok, :disabled}
+      "indexed" -> {:ok, :indexed}
       "cached" -> {:ok, :cached}
       "live" -> {:ok, :live}
       other -> {:error, {:invalid_web_search_mode, other}}
@@ -1165,6 +1223,7 @@ defmodule Codex.Thread.Options do
   defp web_search_mode_from_config(%{} = config) do
     case fetch_any(config, [:web_search, "web_search", :webSearch, "webSearch"]) do
       mode when mode in [:disabled, "disabled"] -> :disabled
+      mode when mode in [:indexed, "indexed"] -> :indexed
       mode when mode in [:cached, "cached"] -> :cached
       mode when mode in [:live, "live"] -> :live
       _ -> web_search_mode_from_features(fetch_any(config, [:features, "features"]))

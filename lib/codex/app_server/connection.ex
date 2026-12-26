@@ -152,9 +152,10 @@ defmodule Codex.AppServer.Connection do
              codex_opts.governed_authority,
              execution_surface
            ),
+         {:ok, login_args} <- login_args(Keyword.get(opts, :forced_login_method)),
          {:ok, command_spec} <- build_command(codex_opts, execution_surface),
          invocation <-
-           Command.new(command_spec, app_server_args(codex_opts),
+           Command.new(command_spec, app_server_args(codex_opts) ++ login_args,
              cwd: cwd,
              env: env,
              clear_env?: launch_clear_env?(codex_opts, opts)
@@ -834,6 +835,13 @@ defmodule Codex.AppServer.Connection do
       end
     end
   end
+
+  defp login_args(nil), do: {:ok, []}
+
+  defp login_args(v) when v in [:chatgpt, :api, "chatgpt", "api"],
+    do: {:ok, ["--forced-login-method", to_string(v)]}
+
+  defp login_args(_), do: {:error, :invalid_forced_login_method}
 
   defp app_server_args(%Options{} = codex_opts) do
     ["app-server"]

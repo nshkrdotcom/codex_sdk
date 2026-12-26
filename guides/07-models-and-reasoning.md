@@ -7,7 +7,7 @@ The SDK reads model metadata from the shared `CliSubprocessCore.ModelRegistry` c
 ```elixir
 {:ok, opts} = Codex.Options.new(%{model: "gpt-6.2-sol", reasoning_effort: :medium})
 {:ok, opts} = Codex.Options.new(%{model: "gpt-6.3-astra", reasoning_effort: :persistent})
-Codex.Models.default_model() # "gpt-6.2-sol"
+Codex.Models.default_model() # "gpt-6.3-astra"
 ```
 
 ## Model Defaults
@@ -27,9 +27,9 @@ These are the models in the bundled SDK picker. Availability depends on your acc
 
 | Picker model | Default effort | Allowed CLI efforts |
 | --- | --- | --- |
-| `gpt-6.3-astra` | `low` | low, medium, high, xhigh, max, ultra, persistent |
-| `gpt-6.2-sol` (default) | `medium` | low, medium, high, xhigh, max, ultra |
+| `gpt-6.3-astra` (default) | `low` | low, medium, high, xhigh, max, ultra, persistent |
 | `gpt-6.2-astra` | `low` | low, medium, high, xhigh, max, ultra |
+| `gpt-6.2-sol` | `medium` | low, medium, high, xhigh, max, ultra |
 | `gpt-6.1-terra` | `low` | low, medium, high, xhigh, max, ultra |
 | `gpt-6.1-sol` | `medium` | low, medium, high, xhigh, max, ultra |
 | `gpt-6-astra` | `low` | low, medium, high, xhigh, max, ultra |
@@ -44,14 +44,14 @@ they are not claims about provider API aliases.
 
 ```elixir
 Codex.Models.list_visible(:api) |> Enum.map(& &1.id)
-# ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra",
+# ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra",
 #  "gpt-6-sol", "gpt-6-luna", "gpt-5.6-luna"]
 ```
 
 For API model specifications and pricing, see the OpenAI model pages.
 [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
-[GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
+[GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [GPT-6.2 system card](https://deploymentsafety.openai.com/gpt-6-2-astra-sol).
 
 ### Models Newer Than The Bundled Registry

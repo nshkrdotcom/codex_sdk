@@ -91,6 +91,8 @@ defmodule Codex.CLI.Session do
            ),
          true <- TransportInfo.match?(transport_info) do
       bind_relay(relay, channel, channel_ref, transport_info)
+      # Headless exec reads piped context until EOF even with a positional prompt.
+      unless stdin? or pty?, do: Channel.close_input(channel)
 
       {:ok,
        %__MODULE__{

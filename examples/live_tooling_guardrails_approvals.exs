@@ -10,7 +10,6 @@ Support.init!()
 alias Codex.{Agent, AgentRunner, Guardrail, Handoff, RunConfig, ToolGuardrail, Tools}
 alias Codex.FunctionTool
 alias Codex.Items.AgentMessage
-alias Codex.Protocol.RequestPermissions
 alias Codex.StreamEvent.{GuardrailResult, ToolApproval}
 alias Codex.RunResultStreaming
 alias Codex.Events
@@ -24,33 +23,16 @@ defmodule CodexExamples.DemoApprovalHook do
 
   @impl true
   def review_tool(event, _context, _opts) do
-    case event.call_id do
-      "deny" -> {:deny, "demo deny"}
-      "async" -> {:async, make_ref()}
-      _ -> :allow
-    end
+    if Map.get(event, :tool_name) in ["guarded_calc", "guarded_shell"],
+      do: :allow,
+      else: {:deny, "unregistered tool"}
   end
 
   @impl true
-  def await(_ref, timeout) do
-    Process.sleep(min(timeout, 200))
-    {:ok, :allow}
-  end
+  def await(_ref, _timeout), do: {:error, :unsupported}
 
   @impl true
-  def review_permissions(event, _context, _opts) do
-    requested = Map.get(event, :permissions) || Map.get(event, "permissions") || %{}
-    requested = RequestPermissions.RequestPermissionProfile.from_map(requested)
-    requested_reads = requested.file_system && requested.file_system.read
-
-    cond do
-      requested.network && requested.network.enabled == true ->
-        {:allow, permissions: %{network: %{enabled: true}}, scope: :session}
-
-      true ->
-        {:allow, permissions: %{file_system: %{read: requested_reads}}}
-    end
-  end
+  def review_permissions(_event, _context, _opts), do: {:deny, "additional permissions disabled"}
 end
 
 defmodule CodexExamples.GuardedCalcTool do
@@ -72,15 +54,13 @@ defmodule CodexExamples.LiveToolingGuardrailsApprovals do
   @default_command "echo guardrails ok"
 
   def main(argv) do
-    demo_approvals()
-
     {opts, args, _} =
       OptionParser.parse(argv,
         switches: [deny: :boolean, tripwire: :boolean, stop_on_tool: :boolean],
         aliases: [d: :deny, t: :tripwire]
       )
 
-    command = if opts[:deny], do: "rm -rf /tmp/denied", else: @default_command
+    command = @default_command
     prompt = build_prompt(args, command, opts[:tripwire])
 
     Tools.reset!()
@@ -89,6 +69,14 @@ defmodule CodexExamples.LiveToolingGuardrailsApprovals do
     {:ok, _} =
       Codex.Tools.ShellTool
       |> Tools.register(Keyword.merge([name: "guarded_shell"], shell_options(opts)))
+
+    decision = Tools.invoke("guarded_shell", %{"command" => command}, %{})
+
+    case {opts[:deny], decision} do
+      {true, {:error, {:approval_denied, _}}} -> IO.puts("Shell command denied")
+      {deny, {:ok, output}} when deny != true -> IO.inspect(output, label: "Approved shell")
+      _ -> Mix.raise("Unexpected approval result #{inspect(decision)}")
+    end
 
     {:ok, helper_agent} =
       Agent.new(%{
@@ -158,53 +146,6 @@ defmodule CodexExamples.LiveToolingGuardrailsApprovals do
       {:error, reason} ->
         IO.puts("Run failed early: #{inspect(reason)}")
     end
-  end
-
-  defp demo_approvals do
-    base_event = %Events.ToolCallRequested{
-      thread_id: "demo",
-      turn_id: "t1",
-      call_id: "allow",
-      tool_name: "demo_tool",
-      arguments: %{},
-      requires_approval: true
-    }
-
-    allow = Codex.Approvals.review_tool(CodexExamples.DemoApprovalHook, base_event, %{})
-
-    deny =
-      Codex.Approvals.review_tool(
-        CodexExamples.DemoApprovalHook,
-        %{base_event | call_id: "deny"},
-        %{}
-      )
-
-    async =
-      Codex.Approvals.review_tool(
-        CodexExamples.DemoApprovalHook,
-        %{base_event | call_id: "async"},
-        %{}
-      )
-
-    permissions_event = %{
-      thread_id: "demo",
-      turn_id: "t1",
-      item_id: "perm-1",
-      permissions: %{
-        network: %{enabled: true},
-        file_system: %{read: ["/tmp/demo.txt"], write: ["/tmp/demo.txt"]}
-      },
-      reason: "Need temporary network and filesystem access"
-    }
-
-    permissions =
-      CodexExamples.DemoApprovalHook.review_permissions(permissions_event, %{}, [])
-
-    IO.puts(
-      "Approval hook demo: allow=#{inspect(allow)} deny=#{inspect(deny)} async=#{inspect(async)}"
-    )
-
-    IO.puts("Permissions approval demo: #{inspect(permissions)}")
   end
 
   defp consume_stream(stream) do
@@ -310,12 +251,9 @@ defmodule CodexExamples.LiveToolingGuardrailsApprovals do
 
   defp shell_options(opts) do
     [
-      executor: fn %{"command" => command}, _context ->
-        {:ok, %{"command" => command, "stdout" => "simulated shell: #{command}"}}
-      end,
-      approval: fn %{"command" => command}, _context, _metadata ->
+      approval: fn command, _context, _metadata ->
         cond do
-          String.contains?(command, "timeout") -> {:deny, "approval timeout"}
+          command != @default_command -> {:deny, "only the fixed example command is allowed"}
           opts[:deny] -> {:deny, "blocked by approval hook"}
           true -> :allow
         end

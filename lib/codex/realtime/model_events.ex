@@ -303,7 +303,8 @@ defmodule Codex.Realtime.ModelEvents do
     {:ok, error(json["error"])}
   end
 
-  def from_json(%{"type" => "response.audio.delta"} = json) do
+  def from_json(%{"type" => type} = json)
+      when type in ["response.audio.delta", "response.output_audio.delta"] do
     {:ok,
      audio(
        data: Base.decode64!(json["delta"]),
@@ -313,7 +314,8 @@ defmodule Codex.Realtime.ModelEvents do
      )}
   end
 
-  def from_json(%{"type" => "response.audio.done"} = json) do
+  def from_json(%{"type" => type} = json)
+      when type in ["response.audio.done", "response.output_audio.done"] do
     {:ok,
      audio_done(
        item_id: json["item_id"],
@@ -331,7 +333,8 @@ defmodule Codex.Realtime.ModelEvents do
      )}
   end
 
-  def from_json(%{"type" => "response.audio_transcript.delta"} = json) do
+  def from_json(%{"type" => type} = json)
+      when type in ["response.audio_transcript.delta", "response.output_audio_transcript.delta"] do
     {:ok,
      transcript_delta(
        item_id: json["item_id"],
@@ -340,7 +343,12 @@ defmodule Codex.Realtime.ModelEvents do
      )}
   end
 
-  def from_json(%{"type" => "conversation.item.created"} = json) do
+  def from_json(%{"type" => type} = json)
+      when type in [
+             "conversation.item.created",
+             "conversation.item.added",
+             "conversation.item.done"
+           ] do
     with {:ok, item} <- Items.from_json(json["item"]) do
       {:ok, item_updated(item)}
     end

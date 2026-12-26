@@ -70,6 +70,7 @@ defmodule Codex.GovernedAuthority do
     :cwd,
     :working_directory,
     :process_env,
+    :forced_login_method,
     :env,
     :codex_home,
     :config_root,

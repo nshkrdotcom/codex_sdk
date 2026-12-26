@@ -158,8 +158,8 @@ an explicit `base_instructions` override remains untouched.
 
 | Function | Default |
 |----------|---------|
-| `default_api_model/0` | `"gpt-6.2-sol"` |
-| `default_chatgpt_model/0` | `"gpt-6.2-sol"` |
+| `default_api_model/0` | `"gpt-6.3-astra"` |
+| `default_chatgpt_model/0` | `"gpt-6.3-astra"` |
 | `remote_models_cache_ttl_seconds/0` | 300 |
 
 ### Protocol Constants
@@ -233,10 +233,11 @@ overrides.
 
 These options apply to the exec transport. For direct JSON-RPC access, see the
 [app-server guide](05-app-server-transport.md). Resume by the returned
-thread ID. Stable remote exec rejects local workspace, model, permissions,
-config, attachments, structured output and review overrides; local SDK model
-and reasoning defaults are deliberately not projected. The remote server owns
-these settings. Do not reuse a local thread ID against a different server.
+thread ID. Codex 0.180.0 accepts explicit per-turn selection, for example
+`Codex.Thread.run(thread, prompt, %{model: "gpt-6.3-astra", reasoning_effort: :low})`.
+Omit those options to preserve the server defaults. Local SDK model and effort
+defaults stay local. Remote exec rejects local workspace, permissions, arbitrary
+config, attachments, structured output and review overrides. Do not reuse a local thread ID against a different server.
 For local exec, `thread_source` is forwarded on fresh runs and an explicit
 turn `cyber_access_program` is forwarded on eligible runs. Cyber access
 program entitlement is server-enforced; it is not granted by this SDK.

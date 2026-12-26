@@ -4,6 +4,7 @@ defmodule Codex.Runtime.Exec.Profile do
   @behaviour CliSubprocessCore.ProviderProfile
 
   alias CliSubprocessCore.ProviderProfiles.Codex, as: CoreCodex
+  alias CliSubprocessCore.ProviderProfiles.Codex.ExecControls
   alias CliSubprocessCore.ProviderProfiles.Shared
   alias Codex.Options
 
@@ -28,18 +29,19 @@ defmodule Codex.Runtime.Exec.Profile do
   @doc false
   @spec render_args(keyword()) :: [String.t()]
   def render_args(opts) when is_list(opts) do
-    ["exec", "--json"]
+    (["exec", "--json"] ++ ExecControls.args(opts))
     |> Shared.maybe_add_pair("--remote", Keyword.get(opts, :remote))
     |> Shared.maybe_add_pair("--remote-auth-token-env", Keyword.get(opts, :remote_auth_token_env))
     |> Shared.maybe_add_pair("--thread-source", Keyword.get(opts, :thread_source))
     |> Shared.maybe_add_pair("--cyber-access-program", Keyword.get(opts, :cyber_access_program))
     |> Shared.maybe_add_pair("--profile", Keyword.get(opts, :cli_profile))
-    |> Shared.maybe_add_flag("--full-auto", Keyword.get(opts, :full_auto))
+    |> Shared.maybe_add_flag("--approve-for-me", Keyword.get(opts, :full_auto))
     |> Shared.maybe_add_flag(
       "--dangerously-bypass-approvals-and-sandbox",
       Keyword.get(opts, :dangerously_bypass_approvals_and_sandbox)
     )
-    |> Shared.maybe_add_pair("--model", model_value(opts))
+    |> Shared.maybe_add_pair("--model", Keyword.get(opts, :remote_model) || model_value(opts))
+    |> Shared.maybe_add_pair("--effort", Keyword.get(opts, :remote_effort))
     |> Shared.maybe_add_pair("--color", Keyword.get(opts, :color))
     |> Shared.maybe_add_pair("--output-last-message", Keyword.get(opts, :output_last_message))
     |> Shared.maybe_add_pair("--sandbox", Keyword.get(opts, :sandbox))
@@ -51,7 +53,6 @@ defmodule Codex.Runtime.Exec.Profile do
     |> Shared.maybe_add_flag("--skip-git-repo-check", Keyword.get(opts, :skip_git_repo_check))
     |> Shared.maybe_add_repeat("--config", config_values(opts))
     |> Kernel.++(normalize_string_list(Keyword.get(opts, :subcommand_args, [])))
-    |> Shared.maybe_add_pair("--continuation-token", Keyword.get(opts, :continuation_token))
     |> Shared.maybe_add_repeat("--image", Keyword.get(opts, :images, []))
     |> maybe_add_output_schema(Keyword.get(opts, :output_schema))
   end

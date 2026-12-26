@@ -28,7 +28,7 @@ defmodule CodexExamples.LiveRemoteParity0172 do
         "thread setup"
       )
 
-    turn_opts = %{timeout_ms: 120_000, env: env}
+    turn_opts = %{timeout_ms: 120_000, env: env, reasoning_effort: :low}
     run_id = System.unique_integer([:positive])
     marker_a = "remote-parity-alpha-#{run_id}"
     marker_b = "remote-parity-beta-#{run_id}"

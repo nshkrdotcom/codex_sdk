@@ -4,6 +4,20 @@ defmodule Codex.Realtime.ModelEventsTest do
   alias Codex.Realtime.Items
   alias Codex.Realtime.ModelEvents
 
+  test "GA audio events match legacy payloads" do
+    for suffix <- ["audio.delta", "audio.done", "audio_transcript.delta"] do
+      raw = %{
+        "type" => "response." <> suffix,
+        "delta" => "YWJj",
+        "item_id" => "i",
+        "response_id" => "r"
+      }
+
+      assert ModelEvents.from_json(%{raw | "type" => "response.output_" <> suffix}) ==
+               ModelEvents.from_json(raw)
+    end
+  end
+
   describe "ConnectionStatusEvent" do
     test "creates connecting status" do
       event = ModelEvents.connection_status(:connecting)
@@ -351,5 +365,22 @@ defmodule Codex.Realtime.ModelEventsTest do
       assert event.type == :other
       assert event.data == json
     end
+  end
+
+  test "GA history retains IDs, text and tool output without re-invocation" do
+    item = %{
+      "id" => "a",
+      "role" => "assistant",
+      "type" => "message",
+      "content" => [%{"type" => "output_text", "text" => "Hello"}]
+    }
+
+    assert {:ok, %{item: %{item_id: "a", content: [%{text: "Hello"}]}}} =
+             ModelEvents.from_json(%{"type" => "conversation.item.done", "item" => item})
+
+    output = %{"id" => "b", "type" => "function_call_output", "call_id" => "c", "output" => "OK"}
+
+    assert {:ok, %{item: %{item_id: "b", type: :function_call_output, output: "OK"}}} =
+             ModelEvents.from_json(%{"type" => "conversation.item.added", "item" => output})
   end
 end

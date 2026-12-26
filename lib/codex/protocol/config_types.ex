@@ -3,7 +3,7 @@ defmodule Codex.Protocol.ConfigTypes do
   Protocol configuration type enums and converters.
   """
 
-  @type web_search_mode :: :disabled | :cached | :live
+  @type web_search_mode :: :disabled | :cached | :indexed | :live
   @type personality :: :friendly | :pragmatic | :none
   @type trust_level :: :trusted | :untrusted
   @type alt_screen_mode :: :auto | :always | :never
@@ -11,12 +11,14 @@ defmodule Codex.Protocol.ConfigTypes do
   @spec encode_web_search_mode(web_search_mode()) :: String.t()
   def encode_web_search_mode(:disabled), do: "disabled"
   def encode_web_search_mode(:cached), do: "cached"
+  def encode_web_search_mode(:indexed), do: "indexed"
   def encode_web_search_mode(:live), do: "live"
 
   @spec decode_web_search_mode(String.t() | nil) :: web_search_mode()
   def decode_web_search_mode(nil), do: :disabled
   def decode_web_search_mode("disabled"), do: :disabled
   def decode_web_search_mode("cached"), do: :cached
+  def decode_web_search_mode("indexed"), do: :indexed
   def decode_web_search_mode("live"), do: :live
 
   @spec encode_personality(personality()) :: String.t()

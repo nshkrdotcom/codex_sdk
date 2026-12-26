@@ -6,6 +6,10 @@ defmodule Codex.ExamplesSupportTest do
   alias CliSubprocessCore.ExecutionSurface
   alias Codex.ExamplesSupport
 
+  test "live examples keep explicit Sol at low effort" do
+    assert {:ok, %{reasoning_effort: :low}} = ExamplesSupport.codex_options(model: "gpt-6.2-sol")
+  end
+
   describe "conversation_default_mode/0" do
     test "uses multi-turn mode outside Ollama" do
       restore = capture_env()

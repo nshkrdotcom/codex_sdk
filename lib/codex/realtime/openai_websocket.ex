@@ -22,7 +22,7 @@ defmodule Codex.Realtime.OpenAIWebSocket do
       {:ok, ws} = OpenAIWebSocket.start_link(
         session_pid: self(),
         config: %ModelConfig{api_key: "sk-..."},
-        model_name: "gpt-4o-realtime-preview"
+        model_name: "gpt-realtime-2.1"
       )
 
       OpenAIWebSocket.send_message(ws, %{"type" => "response.create"})
@@ -202,15 +202,15 @@ defmodule Codex.Realtime.OpenAIWebSocket do
   end
 
   @impl true
-  def handle_disconnect(disconnect_map, state) do
-    Logger.info("Realtime WebSocket disconnected: #{inspect(disconnect_map)}")
+  def handle_disconnect(_disconnect_map, state) do
+    Logger.info("Realtime WebSocket disconnected")
     notify_listeners(state, ModelEvents.connection_status(:disconnected))
     {:ok, state}
   end
 
   @impl true
-  def terminate(reason, state) do
-    Logger.debug("Realtime WebSocket terminating: #{inspect(reason)}")
+  def terminate(_reason, state) do
+    Logger.debug("Realtime WebSocket terminating")
     notify_listeners(state, ModelEvents.connection_status(:disconnected))
     :ok
   end
@@ -220,7 +220,6 @@ defmodule Codex.Realtime.OpenAIWebSocket do
   defp build_headers(api_key, custom_headers) do
     base_headers = [
       {"Authorization", "Bearer #{api_key}"},
-      {"OpenAI-Beta", "realtime=v1"},
       {"User-Agent", @user_agent}
     ]
 
